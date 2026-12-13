@@ -168,7 +168,7 @@
   <div id="auth-view">
     <div class="auth-card">
       <div class="auth-logo-wrap">
-        <svg class="gymrat-logo" data-logo-slot="true" viewBox="0 0 420 135" width="220" height="70"></svg>
+        <svg class="gymrat-logo" data-logo-slot="true" viewBox="0 0 360 115" width="220" height="70"></svg>
       </div>
       <p class="auth-subtitle" id="ui-brand-subtitle">Official Gym Management, Fitness & POS App</p>
 
@@ -223,7 +223,7 @@
   <div id="app-view" class="hidden">
     <aside class="sidebar">
       <div class="sidebar-header">
-        <svg class="gymrat-logo" data-logo-slot="true" viewBox="0 0 420 135" width="175" height="56"></svg>
+        <svg class="gymrat-logo" data-logo-slot="true" viewBox="0 0 360 115" width="175" height="56"></svg>
       </div>
       <nav class="nav-list" id="desktop-nav"></nav>
       <div class="sidebar-footer">
@@ -238,7 +238,7 @@
       <header class="topbar">
         <div class="topbar-left">
           <div class="mobile-brand">
-            <svg class="gymrat-logo" data-logo-slot="true" viewBox="0 0 420 135" width="108" height="34"></svg>
+            <svg class="gymrat-logo" data-logo-slot="true" viewBox="0 0 360 115" width="108" height="34"></svg>
           </div>
           <span class="role-badge" id="active-role-badge">USER</span>
           <span class="date-pill" id="topbar-login-date">Date: —</span>
@@ -290,3 +290,1403 @@
       const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
       const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
       const hint = document.getElementById('manual-install-hint');
+      if (!standalone && isIos && hint) {
+        hint.classList.remove('hidden');
+        hint.textContent = 'iPhone/iPad: Tap Share (square with arrow) then "Add to Home Screen" to install GYMRAT.';
+      }
+    })();
+
+    async function installPwaApp() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice?.outcome === 'accepted') {
+          deferredInstallPrompt = null;
+          setInstallButtonsVisible(false);
+        }
+        return;
+      }
+      showToast('On Windows Chrome/Edge: click the install icon in the address bar or menu -> Install.');
+    }
+
+    const STORAGE_KEY = 'GYMRAT_LOCAL_DB_V2';
+
+    function todayIso() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function nowTimeStr() {
+      return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function addDaysIso(days) {
+      const d = new Date();
+      d.setDate(d.getDate() + Number(days));
+      return d.toISOString().slice(0, 10);
+    }
+
+    function getSeedDatabase() {
+      const today = todayIso();
+      return {
+        tokens: [
+          { token_key: '--accent', token_value: '#f97316', description: 'Primary electric-orange brand accent' },
+          { token_key: '--bg-main', token_value: '#000000', description: 'Primary matte-black background' },
+          { token_key: '--bg-card', token_value: '#18181b', description: 'Card container surface' },
+          { token_key: 'brand_name', token_value: 'GYMRAT', description: 'Application title' },
+          { token_key: 'brand_subtitle', token_value: 'Official Gym Management, Fitness & POS App', description: 'Auth screen subtitle' },
+          { token_key: 'currency_symbol', token_value: '₱', description: 'Currency prefix' },
+          { token_key: 'receipt_header', token_value: 'GYMRAT FITNESS CENTER', description: 'Printable receipt title' },
+          { token_key: 'receipt_footer', token_value: 'Thank you for training with GYMRAT!', description: 'Printable receipt footer' }
+        ],
+        assets: {
+          gymrat_logo: {
+            asset_key: 'gymrat_logo',
+            viewbox: '0 0 360 115',
+            svg_markup: `
+              <rect x="0" y="0" width="360" height="115" rx="14" fill="#000000"/>
+              <path d="M24 72 C14 72, 12 52, 26 48 C34 45, 36 34, 24 30" fill="none" stroke="#f97316" stroke-width="5" stroke-linecap="round"/>
+              <rect x="36" y="34" width="11" height="47" rx="3" fill="#f97316"/>
+              <rect x="51" y="24" width="14" height="67" rx="4" fill="#ffffff"/>
+              <rect x="65" y="51" width="34" height="13" rx="3" fill="#f97316"/>
+              <rect x="99" y="24" width="14" height="67" rx="4" fill="#ffffff"/>
+              <rect x="117" y="34" width="11" height="47" rx="3" fill="#f97316"/>
+              <text x="142" y="68" fill="#ffffff" font-family="Arial Black, Impact, sans-serif" font-weight="900" font-style="italic" font-size="38" letter-spacing="1">GYM<tspan fill="#f97316">RAT</tspan></text>
+              <text x="144" y="90" fill="#a1a1aa" font-family="Arial, sans-serif" font-weight="700" font-size="11" letter-spacing="3">STRENGTH • DISCIPLINE</text>
+            `
+          }
+        },
+        permissions: [
+          { role_name: 'admin', module_id: 'dashboard', module_title: 'Admin Dashboard', module_subtitle: 'Gym overview, revenue & live floor status', mobile_short_label: 'Home' },
+          { role_name: 'admin', module_id: 'members', module_title: 'Members Management', module_subtitle: 'Register, renew & issue unique QR passes', mobile_short_label: 'Members' },
+          { role_name: 'admin', module_id: 'payments', module_title: 'Membership Payments', module_subtitle: 'Official receipts & subscription billing', mobile_short_label: 'Billing' },
+          { role_name: 'admin', module_id: 'attendance', module_title: 'Gym Attendance', module_subtitle: 'Check-in & floor occupancy tracking', mobile_short_label: 'Check-In' },
+          { role_name: 'admin', module_id: 'shop', module_title: 'Gym Shop & POS', module_subtitle: 'Supplements, drinks, gear & checkout', mobile_short_label: 'POS' },
+          { role_name: 'admin', module_id: 'reports', module_title: 'Reports & Exports', module_subtitle: 'Printable membership, billing & shop logs', mobile_short_label: 'Reports' },
+          { role_name: 'admin', module_id: 'schema-studio', module_title: 'DB & Brand Studio', module_subtitle: 'Edit plans, theme tokens, logo & schema', mobile_short_label: 'Studio' },
+          { role_name: 'staff', module_id: 'dashboard', module_title: 'Front Desk Dashboard', module_subtitle: 'Daily gym operations & check-ins', mobile_short_label: 'Home' },
+          { role_name: 'staff', module_id: 'members', module_title: 'Members Management', module_subtitle: 'Register, renew & issue unique QR passes', mobile_short_label: 'Members' },
+          { role_name: 'staff', module_id: 'attendance', module_title: 'Gym Attendance', module_subtitle: 'Check-in & floor occupancy tracking', mobile_short_label: 'Check-In' },
+          { role_name: 'staff', module_id: 'shop', module_title: 'Gym Shop & POS', module_subtitle: 'Supplements, drinks, gear & checkout', mobile_short_label: 'POS' },
+          { role_name: 'member', module_id: 'member-home', module_title: 'My GYMRAT Pass', module_subtitle: 'Digital QR pass & personal fitness goal', mobile_short_label: 'Pass' },
+          { role_name: 'member', module_id: 'member-progress', module_title: 'BMI & Daily Progress', module_subtitle: 'Live BMI reader & day-locked workout log', mobile_short_label: 'BMI' },
+          { role_name: 'member', module_id: 'member-history', module_title: 'Receipts & Visits', module_subtitle: 'Payment history & gym check-in records', mobile_short_label: 'History' },
+          { role_name: 'member', module_id: 'member-shop', module_title: 'GYMRAT Pro Shop', module_subtitle: 'Available supplements, drinks & gear', mobile_short_label: 'Shop' }
+        ],
+        plans: [
+          { plan_id: 1, plan_name: 'Day Pass', duration_days: 1, price: 120 },
+          { plan_id: 2, plan_name: 'Monthly Regular', duration_days: 30, price: 1200 },
+          { plan_id: 3, plan_name: 'Quarterly Pro', duration_days: 90, price: 3200 },
+          { plan_id: 4, plan_name: 'Annual VIP', duration_days: 365, price: 11000 }
+        ],
+        members: [
+          { member_id: 1, member_code: 'GR-1001', qr_token: 'GYMRAT-QR-GR1001', full_name: 'Marcus Vance', contact_number: '0917-555-0101', plan_id: 3, start_date: today, expiry_date: addDaysIso(75), status: 'Active' },
+          { member_id: 2, member_code: 'GR-1002', qr_token: 'GYMRAT-QR-GR1002', full_name: 'Riendell Postanes', contact_number: '0918-555-0102', plan_id: 2, start_date: today, expiry_date: addDaysIso(28), status: 'Active' },
+          { member_id: 3, member_code: 'GR-1003', qr_token: 'GYMRAT-QR-GR1003', full_name: 'Elena Reyes', contact_number: '0919-555-0103', plan_id: 4, start_date: today, expiry_date: addDaysIso(340), status: 'Active' }
+        ],
+        users: [
+          { user_id: 1, username: 'admin', password: '123', qr_token: 'GYMRAT-QR-ADMIN01', full_name: 'GYMRAT Owner', role: 'admin', member_id: null },
+          { user_id: 2, username: 'staff', password: '123', qr_token: 'GYMRAT-QR-STAFF01', full_name: 'Front Desk Staff', role: 'staff', member_id: null },
+          { user_id: 3, username: 'GR-1001', password: 'member123', qr_token: 'GYMRAT-QR-GR1001', full_name: 'Marcus Vance', role: 'member', member_id: 1 },
+          { user_id: 4, username: 'GR-1002', password: 'member123', qr_token: 'GYMRAT-QR-GR1002', full_name: 'Riendell Postanes', role: 'member', member_id: 2 },
+          { user_id: 5, username: 'GR-1003', password: 'member123', qr_token: 'GYMRAT-QR-GR1003', full_name: 'Elena Reyes', role: 'member', member_id: 3 }
+        ],
+        goals: [
+          { member_id: 1, goal_type: 'Muscle Gain / Bulk', target_weight_kg: 78.0, height_cm: 176.0, weekly_workout_days: 5, goal_notes: 'Progressive overload upper/lower split' },
+          { member_id: 2, goal_type: 'Body Recomposition', target_weight_kg: 66.0, height_cm: 170.0, weekly_workout_days: 4, goal_notes: 'Strength training + 10k daily steps' },
+          { member_id: 3, goal_type: 'Strength & Endurance', target_weight_kg: 58.0, height_cm: 164.0, weekly_workout_days: 4, goal_notes: 'Compound lifts & conditioning' }
+        ],
+        progress: [
+          { progress_id: 1, member_id: 2, session_date: '2026-12-10', login_recorded_at: '06:30 PM', weight_kg: 68.5, height_cm: 170.0, bmi_value: 23.7, bmi_category: 'Normal Weight', workout_focus: 'Push Day & Core', daily_notes: 'Solid energy' }
+        ],
+        payments: [
+          { payment_id: 1, or_number: 'OR-2026-001', member_id: 1, plan_id: 3, plan_desc: 'Quarterly Pro', amount: 3200, payment_method: 'GCash', payment_date: today },
+          { payment_id: 2, or_number: 'OR-2026-002', member_id: 2, plan_id: 2, plan_desc: 'Monthly Regular', amount: 1200, payment_method: 'Cash', payment_date: today },
+          { payment_id: 3, or_number: 'OR-2026-003', member_id: 3, plan_id: 4, plan_desc: 'Annual VIP', amount: 11000, payment_method: 'Card', payment_date: today }
+        ],
+        attendance: [
+          { attendance_id: 1, member_id: 1, time_in: '05:45 PM', time_out: '—', status: 'Inside Gym', log_date: today },
+          { attendance_id: 2, member_id: 2, time_in: '06:15 PM', time_out: '—', status: 'Inside Gym', log_date: today }
+        ],
+        products: [
+          { product_id: 1, product_code: 'P-01', product_name: 'Whey Isolate Scoop', category: 'Supplements', price: 85, stock_qty: 40 },
+          { product_id: 2, product_code: 'P-02', product_name: 'Pre-Workout Shot', category: 'Supplements', price: 95, stock_qty: 28 },
+          { product_id: 3, product_code: 'P-03', product_name: 'Electrolyte Water 500ml', category: 'Drinks', price: 35, stock_qty: 60 },
+          { product_id: 4, product_code: 'P-04', product_name: 'GYMRAT Lifting Straps', category: 'Gear', price: 350, stock_qty: 15 }
+        ],
+        sales: [
+          { sale_id: 1, invoice_no: 'INV-501', items_summary: '1x Whey Isolate Scoop, 1x Electrolyte Water 500ml', total_amount: 120, payment_method: 'Cash', sale_date: today }
+        ],
+        relationships: [
+          { TABLE_NAME: 'members', COLUMN_NAME: 'plan_id', REFERENCED_TABLE_NAME: 'membership_plans', REFERENCED_COLUMN_NAME: 'plan_id' },
+          { TABLE_NAME: 'users', COLUMN_NAME: 'member_id', REFERENCED_TABLE_NAME: 'members', REFERENCED_COLUMN_NAME: 'member_id' },
+          { TABLE_NAME: 'fitness_goals', COLUMN_NAME: 'member_id', REFERENCED_TABLE_NAME: 'members', REFERENCED_COLUMN_NAME: 'member_id' },
+          { TABLE_NAME: 'daily_physical_progress', COLUMN_NAME: 'member_id', REFERENCED_TABLE_NAME: 'members', REFERENCED_COLUMN_NAME: 'member_id' },
+          { TABLE_NAME: 'membership_payments', COLUMN_NAME: 'member_id', REFERENCED_TABLE_NAME: 'members', REFERENCED_COLUMN_NAME: 'member_id' },
+          { TABLE_NAME: 'attendance', COLUMN_NAME: 'member_id', REFERENCED_TABLE_NAME: 'members', REFERENCED_COLUMN_NAME: 'member_id' }
+        ]
+      };
+    }
+
+    function loadDb() {
+      try {
+        localStorage.removeItem('GYMRAT_LOCAL_DB_V1');
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.users) && Array.isArray(parsed.members)) return parsed;
+        }
+      } catch (e) {}
+      const seed = getSeedDatabase();
+      saveDb(seed);
+      return seed;
+    }
+
+    function saveDb(db) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    }
+
+    function computeBmiDetails(weightKg, heightCm) {
+      const heightM = Math.max(0.5, Number(heightCm) / 100);
+      const bmi = Number((Number(weightKg) / (heightM * heightM)).toFixed(1));
+      let category = 'Obese';
+      if (bmi < 18.5) category = 'Underweight';
+      else if (bmi < 25.0) category = 'Normal Weight';
+      else if (bmi < 30.0) category = 'Overweight';
+      return { bmi, category };
+    }
+
+    function generateNextMemberCode(db) {
+      const maxNum = db.members.reduce((max, m) => {
+        const n = parseInt(String(m.member_code).replace(/^GR-/i, ''), 10);
+        return Number.isFinite(n) && n > max ? n : max;
+      }, 1003);
+      return `GR-${maxNum + 1}`;
+    }
+
+    function generateUniqueQrToken(db, memberCode) {
+      let token = '';
+      do {
+        const rand = Math.random().toString(16).substring(2, 8).toUpperCase();
+        token = `GYMRAT-QR-${memberCode.replace('-', '')}-${rand}`;
+      } while (db.users.some(u => u.qr_token === token) || db.members.some(m => m.qr_token === token));
+      return token;
+    }
+
+    const state = {
+      user: null, loginDate: null, loginTime: null, serverDate: todayIso(),
+      tokens: [], branding: {}, assets: {}, permissions: [], plans: [],
+      members: [], goals: [], progress: [], payments: [], attendance: [],
+      products: [], sales: [], relationships: [],
+      activeTab: 'dashboard', reportTab: 'membership', cart: []
+    };
+
+    let qrStream = null;
+    let qrScanTimer = null;
+
+    async function api(action, payload = {}) {
+      const db = loadDb();
+      const today = todayIso();
+
+      switch (action) {
+        case 'bootstrap': {
+          const membersHydrated = db.members.map(m => {
+            const p = db.plans.find(pl => Number(pl.plan_id) === Number(m.plan_id)) || { plan_name: 'Standard', price: 0, duration_days: 30 };
+            return { ...m, plan_name: p.plan_name, price: p.price, duration_days: p.duration_days };
+          }).sort((a, b) => b.member_id - a.member_id);
+
+          const progressHydrated = db.progress.map(dp => {
+            const m = db.members.find(x => Number(x.member_id) === Number(dp.member_id)) || { member_code: '', full_name: 'Member' };
+            return { ...dp, member_code: m.member_code, member_name: m.full_name };
+          }).sort((a, b) => b.progress_id - a.progress_id);
+
+          const paymentsHydrated = db.payments.map(mp => {
+            const m = db.members.find(x => Number(x.member_id) === Number(mp.member_id)) || { member_code: '', full_name: 'Member' };
+            return { ...mp, member_code: m.member_code, member_name: m.full_name };
+          }).sort((a, b) => b.payment_id - a.payment_id);
+
+          const attendanceHydrated = db.attendance.map(a => {
+            const m = db.members.find(x => Number(x.member_id) === Number(a.member_id)) || { member_code: '', full_name: 'Member' };
+            return { ...a, member_code: m.member_code, member_name: m.full_name };
+          }).sort((a, b) => b.attendance_id - a.attendance_id);
+
+          return {
+            server_date: today,
+            tokens: db.tokens,
+            assets: db.assets,
+            permissions: db.permissions,
+            plans: [...db.plans].sort((a, b) => a.price - b.price),
+            members: membersHydrated,
+            goals: db.goals,
+            progress: progressHydrated,
+            payments: paymentsHydrated,
+            attendance: attendanceHydrated,
+            products: db.products,
+            sales: [...db.sales].sort((a, b) => b.sale_id - a.sale_id),
+            relationships: db.relationships
+          };
+        }
+
+        case 'login': {
+          const idLower = String(payload.username || '').trim().toLowerCase();
+          const pass = String(payload.password || '').trim();
+          const matched = db.users.find(u => {
+            const m = u.member_id ? db.members.find(x => Number(x.member_id) === Number(u.member_id)) : null;
+            const matchesId =
+              String(u.username || '').trim().toLowerCase() === idLower ||
+              String(u.full_name || '').trim().toLowerCase() === idLower ||
+              (m && String(m.full_name || '').trim().toLowerCase() === idLower) ||
+              (m && String(m.member_code || '').trim().toLowerCase() === idLower);
+            return matchesId && String(u.password || '').trim() === pass;
+          });
+          if (!matched) return { success: false, message: 'Invalid full name, username, or password.' };
+          const { password, ...safeUser } = matched;
+          return { success: true, user: safeUser, login_date: today, login_time: nowTimeStr() };
+        }
+
+        case 'qr_login': {
+          let rawQr = String(payload.qr_code || '').trim();
+          if (rawQr.startsWith('{')) {
+            try {
+              const parsed = JSON.parse(rawQr);
+              rawQr = String(parsed.qr_token || parsed.member_code || rawQr).trim();
+            } catch (e) {}
+          }
+          const matched = db.users.find(u => {
+            const m = u.member_id ? db.members.find(x => Number(x.member_id) === Number(u.member_id)) : null;
+            return u.qr_token === rawQr || u.username === rawQr || (m && (m.qr_token === rawQr || m.member_code === rawQr));
+          });
+          if (!matched) return { success: false, message: 'QR Code not recognized.' };
+          const { password, ...safeUser } = matched;
+          return { success: true, user: safeUser, login_date: today, login_time: nowTimeStr() };
+        }
+
+        case 'register_member': {
+          const name = String(payload.name || '').trim();
+          const phone = String(payload.phone || '').trim();
+          const pass = String(payload.password || 'member123').trim() || 'member123';
+          if (!name || !phone) return { success: false, message: 'Full name and contact number are required.' };
+
+          const plan = db.plans.find(p => Number(p.plan_id) === Number(payload.plan_id)) || db.plans[0];
+          const memberId = db.members.reduce((max, m) => Math.max(max, Number(m.member_id)), 0) + 1;
+          const userId = db.users.reduce((max, u) => Math.max(max, Number(u.user_id)), 0) + 1;
+          const paymentId = db.payments.reduce((max, p) => Math.max(max, Number(p.payment_id)), 0) + 1;
+          const memberCode = generateNextMemberCode(db);
+          const qrToken = generateUniqueQrToken(db, memberCode);
+          const expiry = addDaysIso(plan.duration_days);
+          const orNum = `OR-${new Date().getFullYear()}-${String(paymentId).padStart(3, '0')}`;
+
+          db.members.push({
+            member_id: memberId,
+            member_code: memberCode,
+            qr_token: qrToken,
+            full_name: name,
+            contact_number: phone,
+            plan_id: plan.plan_id,
+            start_date: today,
+            expiry_date: expiry,
+            status: 'Active'
+          });
+          db.users.push({
+            user_id: userId,
+            username: memberCode,
+            password: pass,
+            qr_token: qrToken,
+            full_name: name,
+            role: 'member',
+            member_id: memberId
+          });
+          db.goals.push({
+            member_id: memberId,
+            goal_type: 'Body Recomposition',
+            target_weight_kg: 65.0,
+            height_cm: 170.0,
+            weekly_workout_days: 4,
+            goal_notes: 'Initial goal set upon registration'
+          });
+          db.payments.push({
+            payment_id: paymentId,
+            or_number: orNum,
+            member_id: memberId,
+            plan_id: plan.plan_id,
+            plan_desc: plan.plan_name,
+            amount: plan.price,
+            payment_method: payload.method || 'Cash',
+            payment_date: today
+          });
+          saveDb(db);
+          return { success: true, member_id: memberId, member_code: memberCode, password: pass, qr_token: qrToken, or_number: orNum };
+        }
+
+        case 'edit_member': {
+          const m = db.members.find(x => Number(x.member_id) === Number(payload.member_id));
+          if (m) {
+            m.full_name = String(payload.name || m.full_name).trim();
+            m.contact_number = String(payload.phone || m.contact_number).trim();
+            m.plan_id = Number(payload.plan_id || m.plan_id);
+            const u = db.users.find(x => Number(x.member_id) === Number(m.member_id));
+            if (u) u.full_name = m.full_name;
+            saveDb(db);
+          }
+          return { success: true };
+        }
+
+        case 'renew_member': {
+          const m = db.members.find(x => Number(x.member_id) === Number(payload.member_id));
+          if (!m) return { success: false, message: 'Member not found.' };
+          const plan = db.plans.find(p => Number(p.plan_id) === Number(m.plan_id)) || db.plans[0];
+          const expiry = addDaysIso(plan.duration_days);
+          m.status = 'Active';
+          m.expiry_date = expiry;
+          const paymentId = db.payments.reduce((max, p) => Math.max(max, Number(p.payment_id)), 0) + 1;
+          const orNum = `OR-${new Date().getFullYear()}-${String(paymentId).padStart(3, '0')}`;
+          db.payments.push({
+            payment_id: paymentId,
+            or_number: orNum,
+            member_id: m.member_id,
+            plan_id: plan.plan_id,
+            plan_desc: `${plan.plan_name} (Renewal)`,
+            amount: plan.price,
+            payment_method: payload.method || 'Cash',
+            payment_date: today
+          });
+          saveDb(db);
+          return { success: true, or_number: orNum, expiry_date: expiry };
+        }
+
+        case 'save_goal': {
+          const idx = db.goals.findIndex(g => Number(g.member_id) === Number(payload.member_id));
+          const record = {
+            member_id: Number(payload.member_id),
+            goal_type: payload.goal_type,
+            target_weight_kg: Number(payload.target_weight_kg),
+            height_cm: Number(payload.height_cm),
+            weekly_workout_days: Number(payload.weekly_workout_days),
+            goal_notes: String(payload.goal_notes || '')
+          };
+          if (idx >= 0) db.goals[idx] = record;
+          else db.goals.push(record);
+          saveDb(db);
+          return { success: true };
+        }
+
+        case 'log_daily_progress': {
+          if (payload.session_date !== today) {
+            return { success: false, message: `Physical progress can only be logged for today (${today}).` };
+          }
+          const w = Number(payload.weight_kg);
+          const h = Number(payload.height_cm);
+          if (w <= 15 || h <= 50) return { success: false, message: 'Enter valid weight (kg) and height (cm).' };
+          const bmiInfo = computeBmiDetails(w, h);
+          const existing = db.progress.find(p => Number(p.member_id) === Number(payload.member_id) && p.session_date === today);
+          if (existing) {
+            existing.login_recorded_at = nowTimeStr();
+            existing.weight_kg = w;
+            existing.height_cm = h;
+            existing.bmi_value = bmiInfo.bmi;
+            existing.bmi_category = bmiInfo.category;
+            existing.workout_focus = String(payload.workout_focus || 'Full Body');
+            existing.daily_notes = String(payload.daily_notes || '');
+          } else {
+            const progressId = db.progress.reduce((max, p) => Math.max(max, Number(p.progress_id)), 0) + 1;
+            db.progress.push({
+              progress_id: progressId,
+              member_id: Number(payload.member_id),
+              session_date: today,
+              login_recorded_at: nowTimeStr(),
+              weight_kg: w,
+              height_cm: h,
+              bmi_value: bmiInfo.bmi,
+              bmi_category: bmiInfo.category,
+              workout_focus: String(payload.workout_focus || 'Full Body'),
+              daily_notes: String(payload.daily_notes || '')
+            });
+          }
+          const g = db.goals.find(x => Number(x.member_id) === Number(payload.member_id));
+          if (g) g.height_cm = h;
+          saveDb(db);
+          return { success: true, session_date: today, bmi: bmiInfo.bmi, category: bmiInfo.category };
+        }
+
+        case 'check_in': {
+          const m = db.members.find(x => Number(x.member_id) === Number(payload.member_id));
+          if (!m || m.status === 'Expired') return { success: false, message: 'Membership is EXPIRED! Renew before check-in.' };
+          const attId = db.attendance.reduce((max, a) => Math.max(max, Number(a.attendance_id)), 0) + 1;
+          const timeIn = nowTimeStr();
+          db.attendance.push({
+            attendance_id: attId,
+            member_id: m.member_id,
+            time_in: timeIn,
+            time_out: '—',
+            status: 'Inside Gym',
+            log_date: today
+          });
+          saveDb(db);
+          return { success: true, time_in: timeIn };
+        }
+
+        case 'check_out': {
+          const att = db.attendance.find(a => Number(a.attendance_id) === Number(payload.attendance_id));
+          if (att) {
+            att.time_out = nowTimeStr();
+            att.status = 'Checked Out';
+            saveDb(db);
+          }
+          return { success: true };
+        }
+
+        case 'add_product': {
+          const prodId = db.products.reduce((max, p) => Math.max(max, Number(p.product_id)), 0) + 1;
+          db.products.push({
+            product_id: prodId,
+            product_code: `P-${String(prodId).padStart(2, '0')}`,
+            product_name: String(payload.name || '').trim(),
+            category: payload.category || 'Supplements',
+            price: Number(payload.price || 0),
+            stock_qty: Number(payload.stock || 0)
+          });
+          saveDb(db);
+          return { success: true };
+        }
+
+        case 'restock': {
+          const prod = db.products.find(p => Number(p.product_id) === Number(payload.product_id));
+          if (prod) {
+            prod.stock_qty = Number(prod.stock_qty) + 5;
+            saveDb(db);
+          }
+          return { success: true };
+        }
+
+        case 'checkout_cart': {
+          const cart = Array.isArray(payload.cart) ? payload.cart : [];
+          if (!cart.length) return { success: false, message: 'Cart is empty.' };
+          let total = 0;
+          const parts = [];
+          cart.forEach(item => {
+            const qty = Math.max(1, Number(item.qty || 1));
+            const price = Number(item.price || 0);
+            total += price * qty;
+            parts.push(`${qty}x ${item.name}`);
+            const p = db.products.find(x => Number(x.product_id) === Number(item.product_id));
+            if (p) p.stock_qty = Math.max(0, Number(p.stock_qty) - qty);
+          });
+          const saleId = db.sales.reduce((max, s) => Math.max(max, Number(s.sale_id)), 0) + 1;
+          const invNo = `INV-${500 + saleId}`;
+          db.sales.push({
+            sale_id: saleId,
+            invoice_no: invNo,
+            items_summary: parts.join(', '),
+            total_amount: total,
+            payment_method: payload.method || 'Cash',
+            sale_date: today
+          });
+          saveDb(db);
+          return { success: true, invoice_no: invNo, total };
+        }
+
+        case 'update_token': {
+          const t = db.tokens.find(x => x.token_key === payload.key);
+          if (t) {
+            t.token_value = String(payload.value || '');
+            saveDb(db);
+          }
+          return { success: true };
+        }
+
+        case 'update_logo': {
+          if (db.assets.gymrat_logo) {
+            db.assets.gymrat_logo.svg_markup = String(payload.svg_markup || '');
+            saveDb(db);
+          }
+          return { success: true };
+        }
+
+        case 'update_plan': {
+          const p = db.plans.find(x => Number(x.plan_id) === Number(payload.plan_id));
+          if (p) {
+            p.duration_days = Number(payload.duration_days);
+            p.price = Number(payload.price);
+            saveDb(db);
+          }
+          return { success: true };
+        }
+
+        default:
+          return { success: false, message: 'Unknown action' };
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function applyDatabaseUI() {
+      const root = document.documentElement.style;
+      state.branding = {};
+      state.tokens.forEach(t => {
+        if (t.token_key.startsWith('--')) root.setProperty(t.token_key, t.token_value);
+        else state.branding[t.token_key] = t.token_value;
+      });
+
+      if (state.assets.gymrat_logo) {
+        const logoAsset = state.assets.gymrat_logo;
+        document.querySelectorAll('[data-logo-slot="true"]').forEach(svg => {
+          svg.setAttribute('viewBox', logoAsset.viewbox || '0 0 360 115');
+          svg.innerHTML = logoAsset.svg_markup;
+        });
+      }
+
+      if (state.branding.brand_name) document.title = `${state.branding.brand_name} — Official Gym & Fitness App`;
+      if (state.branding.brand_subtitle) document.getElementById('ui-brand-subtitle').textContent = state.branding.brand_subtitle;
+
+      const regPlanSel = document.getElementById('reg-plan');
+      if (regPlanSel && state.plans.length) {
+        regPlanSel.innerHTML = state.plans.map(p => `<option value="${p.plan_id}">${p.plan_name} (${cur()}${Number(p.price).toLocaleString()})</option>`).join('');
+      }
+    }
+
+    async function syncAll() {
+      const data = await api('bootstrap');
+      if (!data) return;
+      state.serverDate = data.server_date || todayIso();
+      state.tokens = data.tokens || [];
+      state.assets = data.assets || {};
+      state.permissions = data.permissions || [];
+      state.plans = data.plans || [];
+      state.members = data.members || [];
+      state.goals = data.goals || [];
+      state.progress = data.progress || [];
+      state.payments = data.payments || [];
+      state.attendance = data.attendance || [];
+      state.products = data.products || [];
+      state.sales = data.sales || [];
+      state.relationships = data.relationships || [];
+      applyDatabaseUI();
+      if (state.user) {
+        renderNav();
+        renderContent();
+      }
+    }
+
+    syncAll();
+
+    function setAuthMode(mode) {
+      stopCameraQrScan();
+      ['login', 'qr', 'register'].forEach(m => document.getElementById(`mode-${m}-btn`).classList.toggle('active', m === mode));
+      document.getElementById('auth-login-form').classList.toggle('hidden', mode !== 'login');
+      document.getElementById('auth-qr-panel').classList.toggle('hidden', mode !== 'qr');
+      document.getElementById('auth-register-form').classList.toggle('hidden', mode !== 'register');
+    }
+
+    async function handleStandardLogin(e) {
+      e.preventDefault();
+      const res = await api('login', {
+        username: document.getElementById('login-user').value.trim(),
+        password: document.getElementById('login-pass').value.trim()
+      });
+      if (!res || !res.success) return showToast(res?.message || 'Invalid credentials');
+      completeSessionLogin(res.user, res.login_date, res.login_time);
+    }
+
+    async function handleQrLogin() {
+      const qrCode = document.getElementById('qr-login-input').value.trim();
+      if (!qrCode) return showToast('Enter or scan a QR token first');
+      const res = await api('qr_login', { qr_code: qrCode });
+      if (!res || !res.success) return showToast(res?.message || 'QR code not recognized');
+      stopCameraQrScan();
+      completeSessionLogin(res.user, res.login_date, res.login_time);
+    }
+
+    async function handleSelfRegister(e) {
+      e.preventDefault();
+      const memberName = document.getElementById('reg-name').value.trim();
+      const res = await api('register_member', {
+        name: memberName,
+        phone: document.getElementById('reg-phone').value.trim(),
+        password: document.getElementById('reg-pass').value.trim(),
+        plan_id: Number(document.getElementById('reg-plan').value),
+        method: document.getElementById('reg-method').value
+      });
+      if (!res || !res.success) return showToast(res?.message || 'Registration failed');
+      await syncAll();
+      openModal(`
+        <div class="modal-header"><h3>Unique QR Pass Issued</h3><button class="btn-secondary btn-sm" onclick="closeModal()">✕</button></div>
+        <p style="font-size:13px; color:var(--text-secondary); margin-bottom:10px;">
+          Sign in with <strong>${escapeHtml(memberName)}</strong> or <strong>${res.member_code}</strong> • Password: <strong>${escapeHtml(res.password)}</strong>
+        </p>
+        ${buildQrPassHtml(res.member_code, res.qr_token, memberName)}
+        <button class="btn-primary" style="width:100%; margin-top:14px;" onclick="quickEnterRegistered('${res.qr_token}')">Open App Now</button>
+      `);
+    }
+
+    async function quickEnterRegistered(qrToken) {
+      closeModal();
+      const res = await api('qr_login', { qr_code: qrToken });
+      if (res && res.success) completeSessionLogin(res.user, res.login_date, res.login_time);
+    }
+
+    async function completeSessionLogin(user, loginDate, loginTime) {
+      state.user = user;
+      state.loginDate = loginDate || state.serverDate || todayIso();
+      state.loginTime = loginTime || '';
+      state.cart = [];
+      await syncAll();
+
+      const allowed = state.permissions.filter(p => p.role_name === state.user.role);
+      state.activeTab = allowed.length ? allowed[0].module_id : 'dashboard';
+
+      document.getElementById('auth-view').classList.add('hidden');
+      document.getElementById('app-view').classList.remove('hidden');
+      document.getElementById('active-role-badge').textContent = state.user.role.toUpperCase();
+      document.getElementById('logged-user-info').textContent = `${state.user.full_name} • ${state.user.qr_token}`;
+      document.getElementById('logged-session-date').textContent = `Login Day: ${state.loginDate}`;
+      document.getElementById('topbar-login-date').textContent = `Login Day: ${state.loginDate}`;
+
+      renderNav();
+      renderContent();
+      showToast(`Signed in as ${state.user.full_name}`);
+    }
+
+    function logout() {
+      stopCameraQrScan();
+      state.user = null;
+      state.loginDate = null;
+      document.getElementById('app-view').classList.add('hidden');
+      document.getElementById('auth-view').classList.remove('hidden');
+      setAuthMode('login');
+    }
+
+    async function startCameraQrScan(targetInputId) {
+      const video = document.getElementById('qr-video-preview');
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !('BarcodeDetector' in window)) {
+        return showToast('Camera barcode scanner unsupported—type or paste QR token.');
+      }
+      try {
+        stopCameraQrScan();
+        qrStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        video.srcObject = qrStream;
+        video.classList.remove('hidden');
+        await video.play();
+        const detector = new BarcodeDetector({ formats: ['qr_code'] });
+        qrScanTimer = setInterval(async () => {
+          if (video.readyState === video.HAVE_ENOUGH_DATA) {
+            const barcodes = await detector.detect(video);
+            if (barcodes.length > 0 && barcodes[0].rawValue) {
+              document.getElementById(targetInputId).value = barcodes[0].rawValue;
+              stopCameraQrScan();
+              showToast(`Scanned QR: ${barcodes[0].rawValue}`);
+              if (targetInputId === 'qr-login-input') handleQrLogin();
+            }
+          }
+        }, 350);
+      } catch (err) {
+        showToast('Camera unavailable—enter QR token manually.');
+      }
+    }
+
+    function stopCameraQrScan() {
+      if (qrScanTimer) { clearInterval(qrScanTimer); qrScanTimer = null; }
+      if (qrStream) { qrStream.getTracks().forEach(t => t.stop()); qrStream = null; }
+      const video = document.getElementById('qr-video-preview');
+      if (video) { video.classList.add('hidden'); video.srcObject = null; }
+    }
+
+    function showCurrentUserQrModal() {
+      if (!state.user) return;
+      openModal(`
+        <div class="modal-header"><h3>My Unique QR Code</h3><button class="btn-secondary btn-sm" onclick="closeModal()">✕</button></div>
+        ${buildQrPassHtml(state.user.username.toUpperCase(), state.user.qr_token, `${state.user.full_name} (${state.user.role.toUpperCase()})`)}
+        <div style="display:flex; gap:8px; margin-top:14px;">
+          <button class="btn-secondary btn-sm" style="flex:1;" onclick="copyQrString('${state.user.qr_token}')">Copy QR Token</button>
+          <button class="btn-primary btn-sm" style="flex:1;" onclick="closeModal()">Done</button>
+        </div>
+      `);
+    }
+
+    function openQrReaderModal() {
+      openModal(`
+        <div class="modal-header"><h3>GYMRAT QR Code Reader</h3><button class="btn-secondary btn-sm" onclick="closeModal()">✕</button></div>
+        <div class="form-group"><label>Scan or Paste QR Token</label><input type="text" id="modal-qr-input" placeholder="e.g., GYMRAT-QR-ADMIN01 or GYMRAT-QR-GR1001" /></div>
+        <div style="display:flex; gap:8px; margin-bottom:12px;">
+          <button class="btn-primary btn-sm" style="flex:1;" onclick="readAndInspectQr()">Read QR</button>
+          <button class="btn-secondary btn-sm" onclick="startModalCameraScan()">Camera Scan</button>
+        </div>
+        <video id="modal-qr-video" class="hidden" style="width:100%; border-radius:8px; margin-bottom:10px;" playsinline></video>
+        <div id="qr-reader-result" style="font-size:13px; color:var(--text-secondary);"></div>
+      `);
+    }
+
+    async function startModalCameraScan() {
+      const video = document.getElementById('modal-qr-video');
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !('BarcodeDetector' in window)) return showToast('Enter QR token manually in this browser.');
+      try {
+        stopCameraQrScan();
+        qrStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        video.srcObject = qrStream;
+        video.classList.remove('hidden');
+        await video.play();
+        const detector = new BarcodeDetector({ formats: ['qr_code'] });
+        qrScanTimer = setInterval(async () => {
+          if (video.readyState === video.HAVE_ENOUGH_DATA) {
+            const codes = await detector.detect(video);
+            if (codes.length > 0 && codes[0].rawValue) {
+              document.getElementById('modal-qr-input').value = codes[0].rawValue;
+              stopCameraQrScan();
+              readAndInspectQr();
+            }
+          }
+        }, 350);
+      } catch (e) {
+        showToast('Camera permission denied.');
+      }
+    }
+
+    function readAndInspectQr() {
+      const raw = document.getElementById('modal-qr-input').value.trim();
+      const foundMember = state.members.find(m => m.qr_token === raw || m.member_code === raw);
+      const box = document.getElementById('qr-reader-result');
+      if (foundMember) {
+        const canCheckIn = (state.user?.role === 'admin' || state.user?.role === 'staff');
+        box.innerHTML = `
+          <div style="background:var(--bg-card); border:1px solid var(--border-light); border-radius:10px; padding:12px;">
+            <div><strong>Member:</strong> ${escapeHtml(foundMember.full_name)} (${foundMember.member_code})</div>
+            <div><strong>QR Token:</strong> <span style="color:var(--accent);">${foundMember.qr_token}</span></div>
+            <div><strong>Plan:</strong> ${foundMember.plan_name} • <strong>Status:</strong> ${foundMember.status}</div>
+            ${canCheckIn ? `<button class="btn-success" style="margin-top:10px; width:100%;" onclick="quickCheckInMember(${foundMember.member_id})">Check In Member</button>` : ''}
+          </div>
+        `;
+        return;
+      }
+      box.innerHTML = `<div style="background:var(--bg-card); border:1px solid var(--border-light); border-radius:10px; padding:12px;"><div><strong>Scanned QR Token:</strong> <span style="color:var(--accent);">${escapeHtml(raw)}</span></div><div style="margin-top:6px;">Use <strong>QR Login</strong> to sign in with this unique token.</div></div>`;
+    }
+
+    async function quickCheckInMember(memberId) {
+      const res = await api('check_in', { member_id: memberId });
+      if (!res || !res.success) return showToast(res?.message || 'Check-in failed');
+      closeModal();
+      await syncAll();
+      showToast(`Checked in at ${res.time_in}`);
+    }
+
+    function buildQrPassHtml(codeLabel, qrToken, subtitle) {
+      const cells = [];
+      for (let r = 0; r < 15; r++) {
+        for (let c = 0; c < 15; c++) {
+          const isFinder = (r < 4 && c < 4) || (r < 4 && c > 10) || (r > 10 && c < 4);
+          let dark = false;
+          if (isFinder) {
+            const borderEdge = (r === 0 || r === 3 || c === 0 || c === 3 || (r < 4 && (c === 11 || c === 14)) || (r > 10 && (c === 0 || c === 3)));
+            const centerDot = ((r === 1 || r === 2) && (c === 1 || c === 2)) || ((r === 1 || r === 2) && (c === 12 || c === 13)) || ((r === 12 || r === 13) && (c === 1 || c === 2));
+            dark = borderEdge || centerDot;
+          } else {
+            const codeChar = qrToken.charCodeAt((r * 15 + c) % qrToken.length);
+            dark = ((codeChar + r * 3 + c * 7) % 2) === 0;
+          }
+          cells.push(`<div class="${dark ? 'qr-cell-dark' : 'qr-cell-light'}"></div>`);
+        }
+      }
+      return `<div class="qr-card"><div style="font-weight:900; font-size:12px;">GYMRAT UNIQUE QR CODE</div><div class="qr-grid">${cells.join('')}</div><div style="font-weight:800; font-size:14px;">${escapeHtml(codeLabel)}</div><div style="font-size:11px; color:#333;">${escapeHtml(subtitle)}</div><div style="font-family:monospace; font-size:10px; color:#555;">${escapeHtml(qrToken)}</div></div>`;
+    }
+
+    function showMemberQrModal(memberId) {
+      const m = state.members.find(x => Number(x.member_id) === Number(memberId));
+      if (!m) return;
+      openModal(`<div class="modal-header"><h3>Member QR Pass</h3><button class="btn-secondary btn-sm" onclick="closeModal()">✕</button></div>${buildQrPassHtml(m.member_code, m.qr_token, m.full_name)}<div style="display:flex; gap:8px; margin-top:14px;"><button class="btn-secondary btn-sm" style="flex:1;" onclick="copyQrString('${m.qr_token}')">Copy QR Token</button><button class="btn-primary btn-sm" style="flex:1;" onclick="closeModal()">Close</button></div>`);
+    }
+
+    function copyQrString(token) { navigator.clipboard?.writeText(token); showToast(`Copied QR token: ${token}`); }
+    function switchTab(moduleId) { state.activeTab = moduleId; renderNav(); renderContent(); }
+
+    function getModuleHeader(moduleId, actionHtml = '') {
+      const mod = state.permissions.find(p => p.module_id === moduleId) || { module_title: moduleId, module_subtitle: '' };
+      return `<div class="page-header"><div><h1 class="page-title">${mod.module_title}</h1><p class="page-sub">${mod.module_subtitle}</p></div>${actionHtml}</div>`;
+    }
+
+    function renderNav() {
+      const items = state.permissions.filter(p => p.role_name === state.user.role);
+      document.getElementById('desktop-nav').innerHTML = items.map(item => `<button class="nav-item ${state.activeTab === item.module_id ? 'active' : ''}" onclick="switchTab('${item.module_id}')">${item.module_title.replace(' Management', '').replace(' Module', '')}</button>`).join('');
+      document.getElementById('mobile-nav').innerHTML = items.map(item => `<button class="bottom-nav-btn ${state.activeTab === item.module_id ? 'active' : ''}" onclick="switchTab('${item.module_id}')"><span>●</span><span>${item.mobile_short_label}</span></button>`).join('');
+    }
+
+    function renderContent() {
+      const container = document.getElementById('main-content');
+      switch (state.activeTab) {
+        case 'dashboard': container.innerHTML = renderDashboard(); break;
+        case 'members': container.innerHTML = renderMembers(); break;
+        case 'payments': container.innerHTML = renderPayments(); break;
+        case 'attendance': container.innerHTML = renderAttendance(); break;
+        case 'shop': container.innerHTML = renderShop(); break;
+        case 'reports': container.innerHTML = renderReports(); break;
+        case 'schema-studio': container.innerHTML = renderSchemaStudio(); break;
+        case 'member-home': container.innerHTML = renderMemberHome(); break;
+        case 'member-progress': container.innerHTML = renderMemberProgressAndBmi(); break;
+        case 'member-history': container.innerHTML = renderMemberHistory(); break;
+        case 'member-shop': container.innerHTML = renderMemberShop(); break;
+      }
+      applyDatabaseUI();
+      if (state.activeTab === 'member-progress') updateLiveBmiDetector();
+    }
+
+    function cur() { return state.branding.currency_symbol || '₱'; }
+
+    function renderDashboard() {
+      const activeCount = state.members.filter(m => m.status === 'Active').length;
+      const insideCount = state.attendance.filter(a => a.status === 'Inside Gym').length;
+      const memRev = state.payments.reduce((s, p) => s + Number(p.amount), 0);
+      const shopRev = state.sales.reduce((s, x) => s + Number(x.total_amount), 0);
+      return `
+        ${getModuleHeader('dashboard', `<button class="btn-primary btn-sm" onclick="openAddMemberModal()">+ Register Member</button>`)}
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-label">Active Members</div><div class="kpi-value">${activeCount}</div><div class="kpi-trend">${state.members.length} total</div></div>
+          <div class="kpi-card"><div class="kpi-label">In Gym</div><div class="kpi-value">${insideCount}</div><div class="kpi-trend">${state.attendance.length} logs</div></div>
+          <div class="kpi-card"><div class="kpi-label">Membership Rev</div><div class="kpi-value">${cur()}${memRev.toLocaleString()}</div><div class="kpi-trend">${state.payments.length} receipts</div></div>
+          <div class="kpi-card"><div class="kpi-label">Shop Sales</div><div class="kpi-value">${cur()}${shopRev.toLocaleString()}</div><div class="kpi-trend">${state.sales.length} invoices</div></div>
+        </div>
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">Recent Members</h2><button class="btn-secondary btn-sm" onclick="switchTab('members')">View All</button></div>
+            <div class="table-wrap"><table><thead><tr><th>Code</th><th>Name</th><th>Plan</th><th>Status</th></tr></thead><tbody>${state.members.slice(0, 5).map(m => `<tr><td><strong>${m.member_code}</strong></td><td>${escapeHtml(m.full_name)}</td><td>${m.plan_name}</td><td><span class="badge ${m.status === 'Active' ? 'badge-green' : 'badge-red'}">${m.status}</span></td></tr>`).join('')}</tbody></table></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">Live Gym Attendance</h2><button class="btn-secondary btn-sm" onclick="switchTab('attendance')">Check-In</button></div>
+            <div class="table-wrap"><table><thead><tr><th>Member</th><th>In</th><th>Status</th></tr></thead><tbody>${state.attendance.slice(0, 5).map(a => `<tr><td>${escapeHtml(a.member_name)}</td><td>${a.time_in}</td><td><span class="badge ${a.status === 'Inside Gym' ? 'badge-green' : 'badge-blue'}">${a.status}</span></td></tr>`).join('')}</tbody></table></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMembers() {
+      return `
+        ${getModuleHeader('members', `<button class="btn-primary btn-sm" onclick="openAddMemberModal()">+ Register Member</button>`)}
+        <div class="card"><div class="table-wrap"><table>
+          <thead><tr><th>Code</th><th>Member</th><th>Contact</th><th>Plan</th><th>Expires</th><th>Status</th><th>QR & Actions</th></tr></thead>
+          <tbody>${state.members.map(m => `<tr><td><strong>${m.member_code}</strong></td><td>${escapeHtml(m.full_name)}</td><td>${escapeHtml(m.contact_number)}</td><td>${m.plan_name}</td><td>${m.expiry_date}</td><td><span class="badge ${m.status === 'Active' ? 'badge-green' : 'badge-red'}">${m.status}</span></td><td style="display:flex; gap:5px;"><button class="btn-secondary btn-sm" onclick="showMemberQrModal(${m.member_id})">QR</button><button class="btn-secondary btn-sm" onclick="openEditMemberModal(${m.member_id})">Edit</button><button class="btn-success" onclick="renewMember(${m.member_id})">Renew</button></td></tr>`).join('')}</tbody>
+        </table></div></div>
+      `;
+    }
+
+    function openAddMemberModal() {
+      openModal(`
+        <div class="modal-header"><h3>Register New Member</h3><button class="btn-secondary btn-sm" onclick="closeModal()">✕</button></div>
+        <form onsubmit="submitNewMember(event)">
+          <div class="form-group"><label>Full Name</label><input type="text" id="new-mem-name" required /></div>
+          <div class="form-group"><label>Contact Number</label><input type="text" id="new-mem-phone" required /></div>
+          <div class="form-group"><label>Password</label><input type="password" id="new-mem-pass" value="member123" required /></div>
+          <div class="form-group"><label>Membership Plan</label><select id="new-mem-plan">${state.plans.map(p => `<option value="${p.plan_id}">${p.plan_name} — ${cur()}${Number(p.price).toLocaleString()}</option>`).join('')}</select></div>
+          <div class="form-group"><label>Payment Method</label><select id="new-mem-method"><option value="Cash">Cash</option><option value="GCash">GCash</option><option value="Card">Card</option></select></div>
+          <button type="submit" class="btn-primary" style="width:100%;">Save & Issue QR</button>
+        </form>
+      `);
+    }
+
+    async function submitNewMember(e) {
+      e.preventDefault();
+      const memberName = document.getElementById('new-mem-name').value.trim();
+      const res = await api('register_member', {
+        name: memberName,
+        phone: document.getElementById('new-mem-phone').value.trim(),
+        password: document.getElementById('new-mem-pass').value.trim(),
+        plan_id: Number(document.getElementById('new-mem-plan').value),
+        method: document.getElementById('new-mem-method').value
+      });
+      if (!res || !res.success) return showToast(res?.message || 'Registration failed');
+      await syncAll();
+      openModal(`
+        <div class="modal-header"><h3>Member Registered</h3><button class="btn-secondary btn-sm" onclick="closeModal()">✕</button></div>
+        <p style="font-size:13px; color:var(--text-secondary); margin-bottom:10px;">
+          Sign in with <strong>${escapeHtml(memberName)}</strong> or <strong>${res.member_code}</strong> • Password: <strong>${escapeHtml(res.password)}</strong>
+        </p>
+        ${buildQrPassHtml(res.member_code, res.qr_token, memberName)}
+        <button class="btn-primary" style="width:100%; margin-top:14px;" onclick="closeModal()">Done</button>
+      `);
+    }
+
+    function openEditMemberModal(memberId) {
+      const m = state.members.find(x => Number(x.member_id) === Number(memberId));
+      if (!m) return;
+      openModal(`
+        <div class="modal-header"><h3>Edit Member (${m.member_code})</h3><button class="btn-secondary btn-sm" onclick="closeModal()">✕</button></div>
+        <form onsubmit="submitEditMember(event, ${m.member_id})">
+          <div class="form-group"><label>Full Name</label><input type="text" id="edit-mem-name" value="${escapeHtml(m.full_name)}" required /></div>
+          <div class="form-group"><label>Contact Number</label><input type="text" id="edit-mem-phone" value="${escapeHtml(m.contact_number)}" required /></div>
+          <div class="form-group"><label>Membership Plan</label><select id="edit-mem-plan">${state.plans.map(p => `<option value="${p.plan_id}" ${Number(p.plan_id) === Number(m.plan_id) ? 'selected' : ''}>${p.plan_name}</option>`).join('')}</select></div>
+          <button type="submit" class="btn-primary" style="width:100%;">Save Changes</button>
+        </form>
+      `);
+    }
+
+    async function submitEditMember(e, memberId) {
+      e.preventDefault();
+      await api('edit_member', {
+        member_id: memberId,
+        name: document.getElementById('edit-mem-name').value.trim(),
+        phone: document.getElementById('edit-mem-phone').value.trim(),
+        plan_id: Number(document.getElementById('edit-mem-plan').value)
+      });
+      closeModal();
+      await syncAll();
+      showToast('Member updated');
+    }
+
+    async function renewMember(memberId) {
+      const m = state.members.find(x => Number(x.member_id) === Number(memberId));
+      const res = await api('renew_member', { member_id: memberId, method: 'Cash' });
+      if (!res || !res.success) return showToast(res?.message || 'Renewal failed');
+      await syncAll();
+      showToast(`Renewed ${m ? m.full_name : 'member'} (${res.or_number})`);
+    }
+
+    function renderPayments() {
+      return `
+        ${getModuleHeader('payments')}
+        <div class="card"><div class="table-wrap"><table>
+          <thead><tr><th>OR #</th><th>Member</th><th>Plan</th><th>Method</th><th>Date</th><th>Amount</th><th>Receipt</th></tr></thead>
+          <tbody>${state.payments.map(p => `<tr><td><strong>${p.or_number}</strong></td><td>${escapeHtml(p.member_name)} (${p.member_code})</td><td>${p.plan_desc}</td><td><span class="badge badge-blue">${p.payment_method}</span></td><td>${p.payment_date}</td><td><strong>${cur()}${Number(p.amount).toLocaleString()}</strong></td><td><button class="btn-secondary btn-sm" onclick="openPaymentReceipt(${p.payment_id})">Receipt</button></td></tr>`).join('')}</tbody>
+        </table></div></div>
+      `;
+    }
+
+    function openPaymentReceipt(paymentId) {
+      const p = state.payments.find(x => Number(x.payment_id) === Number(paymentId));
+      if (!p) return;
+      openModal(`
+        <div class="modal-header no-print"><h3>Official Receipt</h3><button class="btn-secondary btn-sm" onclick="closeModal()">✕</button></div>
+        <div class="receipt-box">
+          <div style="text-align:center; font-weight:bold;">${escapeHtml(state.branding.receipt_header || 'GYMRAT FITNESS CENTER')}</div>
+          <div class="receipt-divider"></div>
+          <div>OR #: <strong>${p.or_number}</strong></div>
+          <div>Date: ${p.payment_date}</div>
+          <div>Member: ${escapeHtml(p.member_name)} (${p.member_code})</div>
+          <div>Plan: ${p.plan_desc}</div>
+          <div>Method: ${p.payment_method}</div>
+          <div class="receipt-divider"></div>
+          <div style="font-weight:bold;">TOTAL: ${cur()}${Number(p.amount).toLocaleString(undefined, { minimumFractionDigits: 2 })}</div>
+          <div class="receipt-divider"></div>
+          <div style="text-align:center; font-size:11px;">${escapeHtml(state.branding.receipt_footer || 'Thank you for training with GYMRAT!')}</div>
+        </div>
+        <div style="display:flex; gap:8px; margin-top:12px;" class="no-print">
+          <button class="btn-primary btn-sm" style="flex:1;" onclick="window.print()">Print Receipt</button>
+          <button class="btn-secondary btn-sm" style="flex:1;" onclick="closeModal()">Close</button>
+        </div>
+      `);
+    }
+
+    function renderAttendance() {
+      return `
+        ${getModuleHeader('attendance')}
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">Quick Check-In</h2></div>
+            <form onsubmit="submitCheckIn(event)">
+              <div class="form-group">
+                <label>Select Member</label>
+                <select id="checkin-member-select">
+                  ${state.members.map(m => `<option value="${m.member_id}">${m.member_code} — ${escapeHtml(m.full_name)} (${m.status})</option>`).join('')}
+                </select>
+              </div>
+              <button type="submit" class="btn-primary" style="width:100%;">Log Check-In</button>
+            </form>
+          </div>
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">Attendance Logs</h2></div>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Member</th><th>In</th><th>Out</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody>${state.attendance.map(a => `<tr><td><strong>${a.member_code}</strong> ${escapeHtml(a.member_name)}</td><td>${a.time_in}</td><td>${a.time_out}</td><td><span class="badge ${a.status === 'Inside Gym' ? 'badge-green' : 'badge-blue'}">${a.status}</span></td><td>${a.status === 'Inside Gym' ? `<button class="btn-secondary btn-sm" onclick="submitCheckOut(${a.attendance_id})">Out</button>` : '—'}</td></tr>`).join('')}</tbody>
+            </table></div>
+          </div>
+        </div>
+      `;
+    }
+
+    async function submitCheckIn(e) {
+      e.preventDefault();
+      const memberId = Number(document.getElementById('checkin-member-select').value);
+      const res = await api('check_in', { member_id: memberId });
+      if (!res || !res.success) return showToast(res?.message || 'Check-in failed');
+      await syncAll();
+      showToast(`Checked in at ${res.time_in}`);
+    }
+
+    async function submitCheckOut(attendanceId) {
+      await api('check_out', { attendance_id: attendanceId });
+      await syncAll();
+      showToast('Member checked out');
+    }
+
+    function renderShop() {
+      const cartTotal = state.cart.reduce((s, item) => s + item.price * item.qty, 0);
+      return `
+        ${getModuleHeader('shop', `<button class="btn-secondary btn-sm" onclick="openAddProductModal()">+ Add Product</button>`)}
+        <div class="shop-layout">
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">Products & Inventory</h2></div>
+            <div class="product-grid">
+              ${state.products.map(p => `
+                <div class="product-card">
+                  <div>
+                    <span class="badge badge-blue">${p.category}</span>
+                    <div class="product-name" style="margin-top:6px;">${escapeHtml(p.product_name)}</div>
+                    <div class="product-price">${cur()}${Number(p.price).toFixed(2)}</div>
+                  </div>
+                  <div>
+                    <div class="product-stock" style="margin-bottom:8px;">Stock: ${p.stock_qty}</div>
+                    <div style="display:flex; gap:6px;">
+                      <button class="btn-primary btn-sm" style="flex:1;" onclick="addToCart(${p.product_id})" ${Number(p.stock_qty) <= 0 ? 'disabled' : ''}>Add</button>
+                      <button class="btn-secondary btn-sm" onclick="restockProduct(${p.product_id})">+5</button>
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">POS Cart</h2></div>
+            ${state.cart.length === 0
+              ? `<p style="font-size:13px; color:var(--text-secondary);">No items in cart yet.</p>`
+              : state.cart.map((item, idx) => `
+                  <div class="cart-item">
+                    <div><strong>${item.qty}x</strong> ${escapeHtml(item.name)}</div>
+                    <div style="display:flex; align-items:center; gap:8px;">
+                      <span>${cur()}${(item.price * item.qty).toFixed(2)}</span>
+                      <button class="btn-danger" onclick="removeCartItem(${idx})">✕</button>
+                    </div>
+                  </div>
+                `).join('')
+            }
+            <div style="margin-top:14px; font-weight:800; font-size:16px;">Total: ${cur()}${cartTotal.toFixed(2)}</div>
+            <div class="form-group" style="margin-top:10px;">
+              <label>Payment Method</label>
+              <select id="pos-method"><option value="Cash">Cash</option><option value="GCash">GCash</option><option value="Card">Card</option></select>
+            </div>
+            <button class="btn-primary" style="width:100%;" onclick="checkoutPosCart()" ${state.cart.length === 0 ? 'disabled' : ''}>Complete Sale</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function addToCart(productId) {
+      const p = state.products.find(x => Number(x.product_id) === Number(productId));
+      if (!p || Number(p.stock_qty) <= 0) return;
+      const existing = state.cart.find(c => Number(c.product_id) === Number(productId));
+      if (existing) {
+        if (existing.qty >= Number(p.stock_qty)) return showToast('Reached available stock limit');
+        existing.qty += 1;
+      } else {
+        state.cart.push({ product_id: p.product_id, name: p.product_name, price: Number(p.price), qty: 1 });
+      }
+      renderContent();
+    }
+
+    function removeCartItem(idx) {
+      state.cart.splice(idx, 1);
+      renderContent();
+    }
+
+    async function restockProduct(productId) {
+      await api('restock', { product_id: productId });
+      await syncAll();
+      showToast('Restocked +5 units');
+    }
+
+    function openAddProductModal() {
+      openModal(`
+        <div class="modal-header"><h3>Add Gym Shop Product</h3><button class="btn-secondary btn-sm" onclick="closeModal()">✕</button></div>
+        <form onsubmit="submitNewProduct(event)">
+          <div class="form-group"><label>Product Name</label><input type="text" id="new-prod-name" required /></div>
+          <div class="form-group"><label>Category</label><select id="new-prod-cat"><option value="Supplements">Supplements</option><option value="Drinks">Drinks</option><option value="Gear">Gear</option></select></div>
+          <div class="grid-2">
+            <div class="form-group"><label>Price</label><input type="number" step="0.01" id="new-prod-price" required /></div>
+            <div class="form-group"><label>Initial Stock</label><input type="number" id="new-prod-stock" value="10" required /></div>
+          </div>
+          <button type="submit" class="btn-primary" style="width:100%;">Save Product</button>
+        </form>
+      `);
+    }
+
+    async function submitNewProduct(e) {
+      e.preventDefault();
+      await api('add_product', {
+        name: document.getElementById('new-prod-name').value.trim(),
+        category: document.getElementById('new-prod-cat').value,
+        price: Number(document.getElementById('new-prod-price').value),
+        stock: Number(document.getElementById('new-prod-stock').value)
+      });
+      closeModal();
+      await syncAll();
+      showToast('Product added');
+    }
+
+    async function checkoutPosCart() {
+      const res = await api('checkout_cart', {
+        cart: state.cart,
+        method: document.getElementById('pos-method').value
+      });
+      if (!res || !res.success) return showToast(res?.message || 'Checkout failed');
+      state.cart = [];
+      await syncAll();
+      showToast(`Sale recorded (${res.invoice_no})`);
+    }
+
+    function renderReports() {
+      return `
+        ${getModuleHeader('reports', `<button class="btn-secondary btn-sm" onclick="window.print()">Print Report</button>`)}
+        <div class="tabs">
+          <button class="tab-btn ${state.reportTab === 'membership' ? 'active' : ''}" onclick="state.reportTab='membership'; renderContent();">Memberships</button>
+          <button class="tab-btn ${state.reportTab === 'payments' ? 'active' : ''}" onclick="state.reportTab='payments'; renderContent();">Payments</button>
+          <button class="tab-btn ${state.reportTab === 'sales' ? 'active' : ''}" onclick="state.reportTab='sales'; renderContent();">Shop Sales</button>
+        </div>
+        <div class="card">
+          ${state.reportTab === 'membership' ? `<div class="table-wrap"><table><thead><tr><th>Code</th><th>Member</th><th>Plan</th><th>Expiry</th><th>Status</th></tr></thead><tbody>${state.members.map(m => `<tr><td>${m.member_code}</td><td>${escapeHtml(m.full_name)}</td><td>${m.plan_name}</td><td>${m.expiry_date}</td><td>${m.status}</td></tr>`).join('')}</tbody></table></div>` : ''}
+          ${state.reportTab === 'payments' ? `<div class="table-wrap"><table><thead><tr><th>OR #</th><th>Member</th><th>Date</th><th>Amount</th></tr></thead><tbody>${state.payments.map(p => `<tr><td>${p.or_number}</td><td>${escapeHtml(p.member_name)}</td><td>${p.payment_date}</td><td>${cur()}${Number(p.amount).toLocaleString()}</td></tr>`).join('')}</tbody></table></div>` : ''}
+          ${state.reportTab === 'sales' ? `<div class="table-wrap"><table><thead><tr><th>Invoice</th><th>Items</th><th>Date</th><th>Total</th></tr></thead><tbody>${state.sales.map(s => `<tr><td>${s.invoice_no}</td><td>${escapeHtml(s.items_summary)}</td><td>${s.sale_date}</td><td>${cur()}${Number(s.total_amount).toLocaleString()}</td></tr>`).join('')}</tbody></table></div>` : ''}
+        </div>
+      `;
+    }
+
+    function renderSchemaStudio() {
+      const currentLogoSvg = state.assets.gymrat_logo?.svg_markup || '';
+      return `
+        ${getModuleHeader('schema-studio', `<button class="btn-danger" onclick="resetDemoDatabase()">Reset Default Data</button>`)}
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">Membership Plans Editor</h2></div>
+            ${state.plans.map(p => `
+              <div class="studio-row">
+                <div>
+                  <strong>${escapeHtml(p.plan_name)}</strong>
+                  <div style="font-size:11px; color:var(--text-secondary);">Plan ID #${p.plan_id}</div>
+                </div>
+                <div class="grid-2">
+                  <div>
+                    <label>Duration (Days)</label>
+                    <input type="number" class="studio-input" id="plan-days-${p.plan_id}" value="${p.duration_days}" />
+                  </div>
+                  <div>
+                    <label>Price (${cur()})</label>
+                    <input type="number" step="0.01" class="studio-input" id="plan-price-${p.plan_id}" value="${p.price}" />
+                  </div>
+                </div>
+                <button class="btn-primary btn-sm" onclick="saveStudioPlan(${p.plan_id})">Save</button>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">SVG Brand Logo Editor</h2></div>
+            <div style="background:#000000; border:1px solid var(--border); border-radius:10px; padding:12px; text-align:center; margin-bottom:12px;">
+              <svg class="gymrat-logo" data-logo-slot="true" viewBox="0 0 360 115" width="220" height="70"></svg>
+            </div>
+            <div class="form-group">
+              <label>SVG Markup</label>
+              <textarea id="studio-logo-svg" rows="4" style="font-family:monospace; font-size:12px;">${escapeHtml(currentLogoSvg)}</textarea>
+            </div>
+            <button class="btn-primary" style="width:100%;" onclick="saveStudioLogo()">Update Logo</button>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">UI Theme & Branding Tokens</h2></div>
+            ${state.tokens.map((t, idx) => `
+              <div class="studio-row">
+                <div>
+                  <strong style="font-family:monospace; font-size:12px;">${escapeHtml(t.token_key)}</strong>
+                  <div style="font-size:11px; color:var(--text-secondary);">${escapeHtml(t.description || '')}</div>
+                </div>
+                <input type="text" class="studio-input" id="token-val-${idx}" value="${escapeHtml(t.token_value)}" />
+                <button class="btn-secondary btn-sm" onclick="saveStudioToken('${escapeHtml(t.token_key)}', ${idx})">Apply</button>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">Relational Schema Map (${state.relationships.length})</h2></div>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Table</th><th>Column</th><th>References</th></tr></thead>
+              <tbody>${state.relationships.map(r => `<tr><td>${r.TABLE_NAME}</td><td>${r.COLUMN_NAME}</td><td>${r.REFERENCED_TABLE_NAME}.${r.REFERENCED_COLUMN_NAME}</td></tr>`).join('')}</tbody>
+            </table></div>
+          </div>
+        </div>
+      `;
+    }
+
+    async function saveStudioPlan(planId) {
+      const days = Number(document.getElementById(`plan-days-${planId}`).value);
+      const price = Number(document.getElementById(`plan-price-${planId}`).value);
+      if (days <= 0 || price < 0) return showToast('Enter valid duration and price');
+      await api('update_plan', { plan_id: planId, duration_days: days, price });
+      await syncAll();
+      showToast('Membership plan updated');
+    }
+
+    async function saveStudioLogo() {
+      const markup = document.getElementById('studio-logo-svg').value.trim();
+      if (!markup) return showToast('SVG markup cannot be empty');
+      await api('update_logo', { svg_markup: markup });
+      await syncAll();
+      showToast('Brand logo updated');
+    }
+
+    async function saveStudioToken(key, idx) {
+      const val = document.getElementById(`token-val-${idx}`).value.trim();
+      await api('update_token', { key, value: val });
+      await syncAll();
+      showToast(`Updated ${key}`);
+    }
+
+    async function resetDemoDatabase() {
+      localStorage.removeItem(STORAGE_KEY);
+      await syncAll();
+      showToast('Reset to default GYMRAT records');
+    }
+
+    function getActiveMemberProfile() {
+      return state.members.find(x => Number(x.member_id) === Number(state.user.member_id)) || state.members[0];
+    }
+
+    function renderMemberHome() {
+      const m = getActiveMemberProfile();
+      if (!m) return '<p>No member profile found.</p>';
+      const goal = state.goals.find(g => Number(g.member_id) === Number(m.member_id)) || { goal_type: 'Body Recomposition', target_weight_kg: 65.0, height_cm: 170.0, weekly_workout_days: 4, goal_notes: '' };
+      return `
+        ${getModuleHeader('member-home', `<button class="btn-primary btn-sm" onclick="switchTab('member-progress')">BMI & Today's Log</button>`)}
+        <div class="two-col">
+          <div class="member-pass">
+            <div style="font-size:20px; font-weight:800; margin-bottom:4px;">${escapeHtml(m.full_name)}</div>
+            <div style="color:var(--text-secondary); font-size:13px; margin-bottom:14px;">${m.member_code} • Exp: <strong>${m.expiry_date}</strong></div>
+            ${buildQrPassHtml(m.member_code, m.qr_token, m.full_name)}
+          </div>
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">Fitness Goal</h2></div>
+            <form onsubmit="submitFitnessGoal(event, ${m.member_id})">
+              <div class="form-group"><label>Goal Type</label><select id="goal-type-input">${['Body Recomposition', 'Fat Loss / Cut', 'Muscle Gain / Bulk', 'Strength & Endurance'].map(opt => `<option value="${opt}" ${goal.goal_type === opt ? 'selected' : ''}>${opt}</option>`).join('')}</select></div>
+              <div class="grid-2">
+                <div class="form-group"><label>Target Weight (kg)</label><input type="number" step="0.1" id="goal-target-weight" value="${goal.target_weight_kg}" required /></div>
+                <div class="form-group"><label>Height (cm)</label><input type="number" step="0.1" id="goal-height-cm" value="${goal.height_cm}" required /></div>
+              </div>
+              <div class="form-group"><label>Days / Week</label><input type="number" min="1" max="7" id="goal-days" value="${goal.weekly_workout_days}" required /></div>
+              <div class="form-group"><label>Goal Notes</label><input type="text" id="goal-notes" value="${escapeHtml(goal.goal_notes || '')}" /></div>
+              <button type="submit" class="btn-primary" style="width:100%;">Save Fitness Goal</button>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    async function submitFitnessGoal(e, memberId) {
+      e.preventDefault();
+      await api('save_goal', { member_id: memberId, goal_type: document.getElementById('goal-type-input').value, target_weight_kg: Number(document.getElementById('goal-target-weight').value), height_cm: Number(document.getElementById('goal-height-cm').value), weekly_workout_days: Number(document.getElementById('goal-days').value), goal_notes: document.getElementById('goal-notes').value.trim() });
+      await syncAll(); showToast('Fitness goal saved');
+    }
+
+    function renderMemberProgressAndBmi() {
+      const m = getActiveMemberProfile();
+      const goal = state.goals.find(g => Number(g.member_id) === Number(m.member_id)) || { goal_type: 'Body Recomposition', target_weight_kg: 65.0, height_cm: 170.0 };
+      const sessionDay = state.loginDate || state.serverDate;
+      const myLogs = state.progress.filter(p => Number(p.member_id) === Number(m.member_id));
+      const todayEntry = myLogs.find(p => p.session_date === sessionDay);
+      const defaultWeight = todayEntry ? todayEntry.weight_kg : (myLogs[0] ? myLogs[0].weight_kg : goal.target_weight_kg);
+      const defaultHeight = todayEntry ? todayEntry.height_cm : goal.height_cm;
+      const defaultFocus = todayEntry ? todayEntry.workout_focus : goal.goal_type;
+      const defaultNotes = todayEntry ? (todayEntry.daily_notes || '') : '';
+
+      return `
+        ${getModuleHeader('member-progress', `<span class="badge badge-orange">Login Date: ${sessionDay}</span>`)}
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">BMI Detector & Reader</h2></div>
+            <div class="bmi-readout">
+              <div style="display:flex; justify-content:space-between; align-items:baseline;"><div><div style="font-size:11px; color:var(--text-secondary);">BMI READER</div><div class="bmi-score" id="bmi-live-value">—</div></div><span class="badge badge-green" id="bmi-live-category">Enter Weight & Height</span></div>
+              <div id="bmi-live-advice" style="font-size:12px; color:var(--text-secondary); margin-top:8px;"></div>
+              <div class="bmi-scale">
+                <div class="bmi-zone" id="zone-under">Under<br/>&lt;18.5</div>
+                <div class="bmi-zone" id="zone-normal">Normal<br/>18.5–24.9</div>
+                <div class="bmi-zone" id="zone-over">Over<br/>25–29.9</div>
+                <div class="bmi-zone" id="zone-obese">Obese<br/>30+</div>
+              </div>
+            </div>
+            <form onsubmit="submitTodayProgress(event, ${m.member_id})">
+              <div class="form-group"><label>Active Login Date Only</label><input type="text" value="${sessionDay}" readonly style="opacity:0.8;" /></div>
+              <div class="grid-2">
+                <div class="form-group"><label>Weight (kg)</label><input type="number" step="0.1" id="bmi-weight-input" value="${defaultWeight}" oninput="updateLiveBmiDetector()" required /></div>
+                <div class="form-group"><label>Height (cm)</label><input type="number" step="0.1" id="bmi-height-input" value="${defaultHeight}" oninput="updateLiveBmiDetector()" required /></div>
+              </div>
+              <div class="form-group"><label>Today's Goal Focus</label><input type="text" id="prog-focus-input" value="${escapeHtml(defaultFocus)}" required /></div>
+              <div class="form-group"><label>Today's Notes</label><input type="text" id="prog-notes-input" value="${escapeHtml(defaultNotes)}" /></div>
+              <button type="submit" class="btn-primary" style="width:100%;">Save Today's Progress (${sessionDay})</button>
+            </form>
+          </div>
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">Progress History</h2></div>
+            <div class="table-wrap"><table><thead><tr><th>Date</th><th>kg</th><th>BMI</th><th>Status</th></tr></thead><tbody>${myLogs.map(row => `<tr><td><strong>${row.session_date}</strong></td><td>${Number(row.weight_kg).toFixed(1)}</td><td><strong>${Number(row.bmi_value).toFixed(1)}</strong></td><td><span class="badge ${row.bmi_category === 'Normal Weight' ? 'badge-green' : 'badge-blue'}">${row.bmi_category}</span></td></tr>`).join('')}</tbody></table></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateLiveBmiDetector() {
+      const w = parseFloat(document.getElementById('bmi-weight-input')?.value);
+      const hCm = parseFloat(document.getElementById('bmi-height-input')?.value);
+      const valEl = document.getElementById('bmi-live-value');
+      const catEl = document.getElementById('bmi-live-category');
+      const advEl = document.getElementById('bmi-live-advice');
+      if (!valEl) return;
+      ['zone-under', 'zone-normal', 'zone-over', 'zone-obese'].forEach(id => document.getElementById(id)?.classList.remove('active-zone'));
+      if (!w || !hCm || w <= 0 || hCm <= 0) { valEl.textContent = '—'; catEl.textContent = 'Enter Weight & Height'; advEl.textContent = ''; return; }
+      const hM = hCm / 100;
+      const bmi = (w / (hM * hM)).toFixed(1);
+      const minH = (18.5 * hM * hM).toFixed(1);
+      const maxH = (24.9 * hM * hM).toFixed(1);
+      let category = '', zoneId = '';
+      if (bmi < 18.5) { category = 'Underweight'; zoneId = 'zone-under'; }
+      else if (bmi < 25.0) { category = 'Normal Weight'; zoneId = 'zone-normal'; }
+      else if (bmi < 30.0) { category = 'Overweight'; zoneId = 'zone-over'; }
+      else { category = 'Obese'; zoneId = 'zone-obese'; }
+      valEl.textContent = bmi; catEl.textContent = category;
+      document.getElementById(zoneId)?.classList.add('active-zone');
+      advEl.textContent = `Healthy weight for ${hCm} cm: ${minH} – ${maxH} kg`;
+    }
+
+    async function submitTodayProgress(e, memberId) {
+      e.preventDefault();
+      const sessionDay = state.loginDate || state.serverDate;
+      const res = await api('log_daily_progress', { member_id: memberId, session_date: sessionDay, weight_kg: Number(document.getElementById('bmi-weight-input').value), height_cm: Number(document.getElementById('bmi-height-input').value), workout_focus: document.getElementById('prog-focus-input').value.trim(), daily_notes: document.getElementById('prog-notes-input').value.trim() });
+      if (!res || !res.success) return showToast(res?.message || 'Unable to log progress');
+      await syncAll(); showToast(`Saved ${sessionDay} • BMI ${res.bmi} (${res.category})`);
+    }
+
+    function renderMemberHistory() {
+      const myPayments = state.user.member_id ? state.payments.filter(p => Number(p.member_id) === Number(state.user.member_id)) : state.payments;
+      const myAttendance = state.user.member_id ? state.attendance.filter(a => Number(a.member_id) === Number(state.user.member_id)) : state.attendance;
+      return `
+        ${getModuleHeader('member-history')}
+        <div class="two-col">
+          <div class="card"><div class="card-header"><h2 class="card-title">Payment Receipts</h2></div><div class="table-wrap"><table><thead><tr><th>OR #</th><th>Plan</th><th>Date</th><th>Amount</th></tr></thead><tbody>${myPayments.map(p => `<tr><td>${p.or_number}</td><td>${p.plan_desc}</td><td>${p.payment_date}</td><td>${cur()}${Number(p.amount).toLocaleString()}</td></tr>`).join('')}</tbody></table></div></div>
+          <div class="card"><div class="card-header"><h2 class="card-title">Gym Visits</h2></div><div class="table-wrap"><table><thead><tr><th>Date</th><th>In</th><th>Out</th><th>Status</th></tr></thead><tbody>${myAttendance.map(a => `<tr><td>${a.log_date}</td><td>${a.time_in}</td><td>${a.time_out}</td><td>${a.status}</td></tr>`).join('')}</tbody></table></div></div>
+        </div>
+      `;
+    }
+
+    function renderMemberShop() {
+      return `${getModuleHeader('member-shop')}<div class="product-grid">${state.products.map(p => `<div class="product-card"><div><span class="badge badge-blue">${p.category}</span><div class="product-name">${escapeHtml(p.product_name)}</div><div class="product-price">${cur()}${Number(p.price)}</div></div><div class="product-stock">Stock: ${p.stock_qty}</div></div>`).join('')}</div>`;
+    }
+
+    function openModal(html) { document.getElementById('modal-box').innerHTML = html; document.getElementById('modal-container').classList.remove('hidden'); }
+    function closeModal() { stopCameraQrScan(); document.getElementById('modal-container').classList.add('hidden'); }
+    function closeModalOnBackdrop(e) { if (e.target.id === 'modal-container') closeModal(); }
+
+    let toastTimer;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('hidden'), 3200);
+    }
+  </script>
+</body>
+</html>
