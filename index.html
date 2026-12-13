@@ -309,8 +309,169 @@
       showToast('On Windows Chrome/Edge: click the install icon in the address bar or menu -> Install.');
     }
 
+    const STORAGE_KEY = 'GYMRAT_LOCAL_DB_V1';
+
+    function todayIso() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function nowTimeStr() {
+      return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function addDaysIso(days) {
+      const d = new Date();
+      d.setDate(d.getDate() + Number(days));
+      return d.toISOString().slice(0, 10);
+    }
+
+    function getSeedDatabase() {
+      const today = todayIso();
+      return {
+        tokens: [
+          { token_key: '--accent', token_value: '#f97316', description: 'Primary electric-orange brand accent' },
+          { token_key: '--bg-main', token_value: '#000000', description: 'Primary matte-black background' },
+          { token_key: '--bg-card', token_value: '#18181b', description: 'Card container surface' },
+          { token_key: 'brand_name', token_value: 'GYMRAT', description: 'Application title' },
+          { token_key: 'brand_subtitle', token_value: 'Official Gym Management, Fitness & POS App', description: 'Auth screen subtitle' },
+          { token_key: 'currency_symbol', token_value: '₱', description: 'Currency prefix' },
+          { token_key: 'receipt_header', token_value: 'GYMRAT FITNESS CENTER', description: 'Printable receipt title' },
+          { token_key: 'receipt_footer', token_value: 'Thank you for training with GYMRAT!', description: 'Printable receipt footer' }
+        ],
+        assets: {
+          gymrat_logo: {
+            asset_key: 'gymrat_logo',
+            viewbox: '0 0 360 115',
+            svg_markup: `
+              <rect x="0" y="0" width="360" height="115" rx="14" fill="#000000"/>
+              <rect x="26" y="34" width="12" height="47" rx="3" fill="#f97316"/>
+              <rect x="42" y="25" width="14" height="65" rx="4" fill="#ffffff"/>
+              <rect x="56" y="51" width="38" height="13" rx="3" fill="#f97316"/>
+              <rect x="94" y="25" width="14" height="65" rx="4" fill="#ffffff"/>
+              <rect x="112" y="34" width="12" height="47" rx="3" fill="#f97316"/>
+              <text x="142" y="69" fill="#ffffff" font-family="Arial Black, Impact, sans-serif" font-weight="900" font-style="italic" font-size="38" letter-spacing="1">GYM<tspan fill="#f97316">RAT</tspan></text>
+              <text x="144" y="91" fill="#a1a1aa" font-family="Arial, sans-serif" font-weight="700" font-size="11" letter-spacing="3">STRENGTH • DISCIPLINE</text>
+            `
+          }
+        },
+        permissions: [
+          { role_name: 'admin', module_id: 'dashboard', module_title: 'Admin Dashboard', module_subtitle: 'Gym overview, revenue & live floor status', mobile_short_label: 'Home' },
+          { role_name: 'admin', module_id: 'members', module_title: 'Members Management', module_subtitle: 'Register, renew & issue unique QR passes', mobile_short_label: 'Members' },
+          { role_name: 'admin', module_id: 'payments', module_title: 'Membership Payments', module_subtitle: 'Official receipts & subscription billing', mobile_short_label: 'Billing' },
+          { role_name: 'admin', module_id: 'attendance', module_title: 'Gym Attendance', module_subtitle: 'Check-in & floor occupancy tracking', mobile_short_label: 'Check-In' },
+          { role_name: 'admin', module_id: 'shop', module_title: 'Gym Shop & POS', module_subtitle: 'Supplements, drinks, gear & checkout', mobile_short_label: 'POS' },
+          { role_name: 'admin', module_id: 'reports', module_title: 'Reports & Exports', module_subtitle: 'Printable membership, billing & shop logs', mobile_short_label: 'Reports' },
+          { role_name: 'admin', module_id: 'schema-studio', module_title: 'DB & Brand Studio', module_subtitle: 'Edit plans, theme tokens, logo & schema', mobile_short_label: 'Studio' },
+          { role_name: 'staff', module_id: 'dashboard', module_title: 'Front Desk Dashboard', module_subtitle: 'Daily gym operations & check-ins', mobile_short_label: 'Home' },
+          { role_name: 'staff', module_id: 'members', module_title: 'Members Management', module_subtitle: 'Register, renew & issue unique QR passes', mobile_short_label: 'Members' },
+          { role_name: 'staff', module_id: 'attendance', module_title: 'Gym Attendance', module_subtitle: 'Check-in & floor occupancy tracking', mobile_short_label: 'Check-In' },
+          { role_name: 'staff', module_id: 'shop', module_title: 'Gym Shop & POS', module_subtitle: 'Supplements, drinks, gear & checkout', mobile_short_label: 'POS' },
+          { role_name: 'member', module_id: 'member-home', module_title: 'My GYMRAT Pass', module_subtitle: 'Digital QR pass & personal fitness goal', mobile_short_label: 'Pass' },
+          { role_name: 'member', module_id: 'member-progress', module_title: 'BMI & Daily Progress', module_subtitle: 'Live BMI reader & day-locked workout log', mobile_short_label: 'BMI' },
+          { role_name: 'member', module_id: 'member-history', module_title: 'Receipts & Visits', module_subtitle: 'Payment history & gym check-in records', mobile_short_label: 'History' },
+          { role_name: 'member', module_id: 'member-shop', module_title: 'GYMRAT Pro Shop', module_subtitle: 'Available supplements, drinks & gear', mobile_short_label: 'Shop' }
+        ],
+        plans: [
+          { plan_id: 1, plan_name: 'Day Pass', duration_days: 1, price: 120 },
+          { plan_id: 2, plan_name: 'Monthly Regular', duration_days: 30, price: 1200 },
+          { plan_id: 3, plan_name: 'Quarterly Pro', duration_days: 90, price: 3200 },
+          { plan_id: 4, plan_name: 'Annual VIP', duration_days: 365, price: 11000 }
+        ],
+        members: [
+          { member_id: 1, member_code: 'GR-1001', qr_token: 'GYMRAT-QR-GR1001', full_name: 'Marcus Vance', contact_number: '0917-555-0101', plan_id: 3, start_date: today, expiry_date: addDaysIso(75), status: 'Active' },
+          { member_id: 2, member_code: 'GR-1002', qr_token: 'GYMRAT-QR-GR1002', full_name: 'Riendell Postanes', contact_number: '0918-555-0102', plan_id: 2, start_date: today, expiry_date: addDaysIso(28), status: 'Active' },
+          { member_id: 3, member_code: 'GR-1003', qr_token: 'GYMRAT-QR-GR1003', full_name: 'Elena Reyes', contact_number: '0919-555-0103', plan_id: 4, start_date: today, expiry_date: addDaysIso(340), status: 'Active' }
+        ],
+        users: [
+          { user_id: 1, username: 'admin', password: '123', qr_token: 'GYMRAT-QR-ADMIN01', full_name: 'GYMRAT Owner', role: 'admin', member_id: null },
+          { user_id: 2, username: 'staff', password: '123', qr_token: 'GYMRAT-QR-STAFF01', full_name: 'Front Desk Staff', role: 'staff', member_id: null },
+          { user_id: 3, username: 'GR-1001', password: 'member123', qr_token: 'GYMRAT-QR-GR1001', full_name: 'Marcus Vance', role: 'member', member_id: 1 },
+          { user_id: 4, username: 'GR-1002', password: 'member123', qr_token: 'GYMRAT-QR-GR1002', full_name: 'Riendell Postanes', role: 'member', member_id: 2 },
+          { user_id: 5, username: 'GR-1003', password: 'member123', qr_token: 'GYMRAT-QR-GR1003', full_name: 'Elena Reyes', role: 'member', member_id: 3 }
+        ],
+        goals: [
+          { member_id: 1, goal_type: 'Muscle Gain / Bulk', target_weight_kg: 78.0, height_cm: 176.0, weekly_workout_days: 5, goal_notes: 'Progressive overload upper/lower split' },
+          { member_id: 2, goal_type: 'Body Recomposition', target_weight_kg: 66.0, height_cm: 170.0, weekly_workout_days: 4, goal_notes: 'Strength training + 10k daily steps' },
+          { member_id: 3, goal_type: 'Strength & Endurance', target_weight_kg: 58.0, height_cm: 164.0, weekly_workout_days: 4, goal_notes: 'Compound lifts & conditioning' }
+        ],
+        progress: [
+          { progress_id: 1, member_id: 2, session_date: '2026-12-10', login_recorded_at: '06:30 PM', weight_kg: 68.5, height_cm: 170.0, bmi_value: 23.7, bmi_category: 'Normal Weight', workout_focus: 'Push Day & Core', daily_notes: 'Solid energy' }
+        ],
+        payments: [
+          { payment_id: 1, or_number: 'OR-2026-001', member_id: 1, plan_id: 3, plan_desc: 'Quarterly Pro', amount: 3200, payment_method: 'GCash', payment_date: today },
+          { payment_id: 2, or_number: 'OR-2026-002', member_id: 2, plan_id: 2, plan_desc: 'Monthly Regular', amount: 1200, payment_method: 'Cash', payment_date: today },
+          { payment_id: 3, or_number: 'OR-2026-003', member_id: 3, plan_id: 4, plan_desc: 'Annual VIP', amount: 11000, payment_method: 'Card', payment_date: today }
+        ],
+        attendance: [
+          { attendance_id: 1, member_id: 1, time_in: '05:45 PM', time_out: '—', status: 'Inside Gym', log_date: today },
+          { attendance_id: 2, member_id: 2, time_in: '06:15 PM', time_out: '—', status: 'Inside Gym', log_date: today }
+        ],
+        products: [
+          { product_id: 1, product_code: 'P-01', product_name: 'Whey Isolate Scoop', category: 'Supplements', price: 85, stock_qty: 40 },
+          { product_id: 2, product_code: 'P-02', product_name: 'Pre-Workout Shot', category: 'Supplements', price: 95, stock_qty: 28 },
+          { product_id: 3, product_code: 'P-03', product_name: 'Electrolyte Water 500ml', category: 'Drinks', price: 35, stock_qty: 60 },
+          { product_id: 4, product_code: 'P-04', product_name: 'GYMRAT Lifting Straps', category: 'Gear', price: 350, stock_qty: 15 }
+        ],
+        sales: [
+          { sale_id: 1, invoice_no: 'INV-501', items_summary: '1x Whey Isolate Scoop, 1x Electrolyte Water 500ml', total_amount: 120, payment_method: 'Cash', sale_date: today }
+        ],
+        relationships: [
+          { TABLE_NAME: 'members', COLUMN_NAME: 'plan_id', REFERENCED_TABLE_NAME: 'membership_plans', REFERENCED_COLUMN_NAME: 'plan_id' },
+          { TABLE_NAME: 'users', COLUMN_NAME: 'member_id', REFERENCED_TABLE_NAME: 'members', REFERENCED_COLUMN_NAME: 'member_id' },
+          { TABLE_NAME: 'fitness_goals', COLUMN_NAME: 'member_id', REFERENCED_TABLE_NAME: 'members', REFERENCED_COLUMN_NAME: 'member_id' },
+          { TABLE_NAME: 'daily_physical_progress', COLUMN_NAME: 'member_id', REFERENCED_TABLE_NAME: 'members', REFERENCED_COLUMN_NAME: 'member_id' },
+          { TABLE_NAME: 'membership_payments', COLUMN_NAME: 'member_id', REFERENCED_TABLE_NAME: 'members', REFERENCED_COLUMN_NAME: 'member_id' },
+          { TABLE_NAME: 'attendance', COLUMN_NAME: 'member_id', REFERENCED_TABLE_NAME: 'members', REFERENCED_COLUMN_NAME: 'member_id' }
+        ]
+      };
+    }
+
+    function loadDb() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.users) && Array.isArray(parsed.members)) return parsed;
+        }
+      } catch (e) {}
+      const seed = getSeedDatabase();
+      saveDb(seed);
+      return seed;
+    }
+
+    function saveDb(db) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    }
+
+    function computeBmiDetails(weightKg, heightCm) {
+      const heightM = Math.max(0.5, Number(heightCm) / 100);
+      const bmi = Number((Number(weightKg) / (heightM * heightM)).toFixed(1));
+      let category = 'Obese';
+      if (bmi < 18.5) category = 'Underweight';
+      else if (bmi < 25.0) category = 'Normal Weight';
+      else if (bmi < 30.0) category = 'Overweight';
+      return { bmi, category };
+    }
+
+    function generateNextMemberCode(db) {
+      const maxNum = db.members.reduce((max, m) => {
+        const n = parseInt(String(m.member_code).replace(/^GR-/i, ''), 10);
+        return Number.isFinite(n) && n > max ? n : max;
+      }, 1003);
+      return `GR-${maxNum + 1}`;
+    }
+
+    function generateUniqueQrToken(db, memberCode) {
+      let token = '';
+      do {
+        const rand = Math.random().toString(16).substring(2, 8).toUpperCase();
+        token = `GYMRAT-QR-${memberCode.replace('-', '')}-${rand}`;
+      } while (db.users.some(u => u.qr_token === token) || db.members.some(m => m.qr_token === token));
+      return token;
+    }
+
     const state = {
-      user: null, loginDate: null, loginTime: null, serverDate: null,
+      user: null, loginDate: null, loginTime: null, serverDate: todayIso(),
       tokens: [], branding: {}, assets: {}, permissions: [], plans: [],
       members: [], goals: [], progress: [], payments: [], attendance: [],
       products: [], sales: [], relationships: [],
@@ -320,20 +481,336 @@
     let qrStream = null;
     let qrScanTimer = null;
 
-    async function api(action, payload = null) {
-      try {
-        const opts = payload
-          ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }
-          : { method: 'GET' };
-        const res = await fetch(`api.php?action=${encodeURIComponent(action)}`, opts);
-        const text = await res.text();
-        try {
-          return JSON.parse(text);
-        } catch (e) {
-          return { success: false, message: 'Server returned invalid response: ' + text.slice(0, 140) };
+    async function api(action, payload = {}) {
+      const db = loadDb();
+      const today = todayIso();
+
+      switch (action) {
+        case 'bootstrap': {
+          const membersHydrated = db.members.map(m => {
+            const p = db.plans.find(pl => Number(pl.plan_id) === Number(m.plan_id)) || { plan_name: 'Standard', price: 0, duration_days: 30 };
+            return { ...m, plan_name: p.plan_name, price: p.price, duration_days: p.duration_days };
+          }).sort((a, b) => b.member_id - a.member_id);
+
+          const progressHydrated = db.progress.map(dp => {
+            const m = db.members.find(x => Number(x.member_id) === Number(dp.member_id)) || { member_code: '', full_name: 'Member' };
+            return { ...dp, member_code: m.member_code, member_name: m.full_name };
+          }).sort((a, b) => b.progress_id - a.progress_id);
+
+          const paymentsHydrated = db.payments.map(mp => {
+            const m = db.members.find(x => Number(x.member_id) === Number(mp.member_id)) || { member_code: '', full_name: 'Member' };
+            return { ...mp, member_code: m.member_code, member_name: m.full_name };
+          }).sort((a, b) => b.payment_id - a.payment_id);
+
+          const attendanceHydrated = db.attendance.map(a => {
+            const m = db.members.find(x => Number(x.member_id) === Number(a.member_id)) || { member_code: '', full_name: 'Member' };
+            return { ...a, member_code: m.member_code, member_name: m.full_name };
+          }).sort((a, b) => b.attendance_id - a.attendance_id);
+
+          return {
+            server_date: today,
+            tokens: db.tokens,
+            assets: db.assets,
+            permissions: db.permissions,
+            plans: [...db.plans].sort((a, b) => a.price - b.price),
+            members: membersHydrated,
+            goals: db.goals,
+            progress: progressHydrated,
+            payments: paymentsHydrated,
+            attendance: attendanceHydrated,
+            products: db.products,
+            sales: [...db.sales].sort((a, b) => b.sale_id - a.sale_id),
+            relationships: db.relationships
+          };
         }
-      } catch (err) {
-        return { success: false, message: 'Network error reaching api.php. Check server & URL.' };
+
+        case 'login': {
+          const idLower = String(payload.username || '').trim().toLowerCase();
+          const pass = String(payload.password || '').trim();
+          const matched = db.users.find(u => {
+            const m = u.member_id ? db.members.find(x => Number(x.member_id) === Number(u.member_id)) : null;
+            const matchesId =
+              String(u.username || '').trim().toLowerCase() === idLower ||
+              String(u.full_name || '').trim().toLowerCase() === idLower ||
+              (m && String(m.full_name || '').trim().toLowerCase() === idLower) ||
+              (m && String(m.member_code || '').trim().toLowerCase() === idLower);
+            return matchesId && String(u.password || '').trim() === pass;
+          });
+          if (!matched) return { success: false, message: 'Invalid full name, username, or password.' };
+          const { password, ...safeUser } = matched;
+          return { success: true, user: safeUser, login_date: today, login_time: nowTimeStr() };
+        }
+
+        case 'qr_login': {
+          let rawQr = String(payload.qr_code || '').trim();
+          if (rawQr.startsWith('{')) {
+            try {
+              const parsed = JSON.parse(rawQr);
+              rawQr = String(parsed.qr_token || parsed.member_code || rawQr).trim();
+            } catch (e) {}
+          }
+          const matched = db.users.find(u => {
+            const m = u.member_id ? db.members.find(x => Number(x.member_id) === Number(u.member_id)) : null;
+            return u.qr_token === rawQr || u.username === rawQr || (m && (m.qr_token === rawQr || m.member_code === rawQr));
+          });
+          if (!matched) return { success: false, message: 'QR Code not recognized.' };
+          const { password, ...safeUser } = matched;
+          return { success: true, user: safeUser, login_date: today, login_time: nowTimeStr() };
+        }
+
+        case 'register_member': {
+          const name = String(payload.name || '').trim();
+          const phone = String(payload.phone || '').trim();
+          const pass = String(payload.password || 'member123').trim() || 'member123';
+          if (!name || !phone) return { success: false, message: 'Full name and contact number are required.' };
+
+          const plan = db.plans.find(p => Number(p.plan_id) === Number(payload.plan_id)) || db.plans[0];
+          const memberId = db.members.reduce((max, m) => Math.max(max, Number(m.member_id)), 0) + 1;
+          const userId = db.users.reduce((max, u) => Math.max(max, Number(u.user_id)), 0) + 1;
+          const paymentId = db.payments.reduce((max, p) => Math.max(max, Number(p.payment_id)), 0) + 1;
+          const memberCode = generateNextMemberCode(db);
+          const qrToken = generateUniqueQrToken(db, memberCode);
+          const expiry = addDaysIso(plan.duration_days);
+          const orNum = `OR-${new Date().getFullYear()}-${String(paymentId).padStart(3, '0')}`;
+
+          db.members.push({
+            member_id: memberId,
+            member_code: memberCode,
+            qr_token: qrToken,
+            full_name: name,
+            contact_number: phone,
+            plan_id: plan.plan_id,
+            start_date: today,
+            expiry_date: expiry,
+            status: 'Active'
+          });
+          db.users.push({
+            user_id: userId,
+            username: memberCode,
+            password: pass,
+            qr_token: qrToken,
+            full_name: name,
+            role: 'member',
+            member_id: memberId
+          });
+          db.goals.push({
+            member_id: memberId,
+            goal_type: 'Body Recomposition',
+            target_weight_kg: 65.0,
+            height_cm: 170.0,
+            weekly_workout_days: 4,
+            goal_notes: 'Initial goal set upon registration'
+          });
+          db.payments.push({
+            payment_id: paymentId,
+            or_number: orNum,
+            member_id: memberId,
+            plan_id: plan.plan_id,
+            plan_desc: plan.plan_name,
+            amount: plan.price,
+            payment_method: payload.method || 'Cash',
+            payment_date: today
+          });
+          saveDb(db);
+          return { success: true, member_id: memberId, member_code: memberCode, password: pass, qr_token: qrToken, or_number: orNum };
+        }
+
+        case 'edit_member': {
+          const m = db.members.find(x => Number(x.member_id) === Number(payload.member_id));
+          if (m) {
+            m.full_name = String(payload.name || m.full_name).trim();
+            m.contact_number = String(payload.phone || m.contact_number).trim();
+            m.plan_id = Number(payload.plan_id || m.plan_id);
+            const u = db.users.find(x => Number(x.member_id) === Number(m.member_id));
+            if (u) u.full_name = m.full_name;
+            saveDb(db);
+          }
+          return { success: true };
+        }
+
+        case 'renew_member': {
+          const m = db.members.find(x => Number(x.member_id) === Number(payload.member_id));
+          if (!m) return { success: false, message: 'Member not found.' };
+          const plan = db.plans.find(p => Number(p.plan_id) === Number(m.plan_id)) || db.plans[0];
+          const expiry = addDaysIso(plan.duration_days);
+          m.status = 'Active';
+          m.expiry_date = expiry;
+          const paymentId = db.payments.reduce((max, p) => Math.max(max, Number(p.payment_id)), 0) + 1;
+          const orNum = `OR-${new Date().getFullYear()}-${String(paymentId).padStart(3, '0')}`;
+          db.payments.push({
+            payment_id: paymentId,
+            or_number: orNum,
+            member_id: m.member_id,
+            plan_id: plan.plan_id,
+            plan_desc: `${plan.plan_name} (Renewal)`,
+            amount: plan.price,
+            payment_method: payload.method || 'Cash',
+            payment_date: today
+          });
+          saveDb(db);
+          return { success: true, or_number: orNum, expiry_date: expiry };
+        }
+
+        case 'save_goal': {
+          const idx = db.goals.findIndex(g => Number(g.member_id) === Number(payload.member_id));
+          const record = {
+            member_id: Number(payload.member_id),
+            goal_type: payload.goal_type,
+            target_weight_kg: Number(payload.target_weight_kg),
+            height_cm: Number(payload.height_cm),
+            weekly_workout_days: Number(payload.weekly_workout_days),
+            goal_notes: String(payload.goal_notes || '')
+          };
+          if (idx >= 0) db.goals[idx] = record;
+          else db.goals.push(record);
+          saveDb(db);
+          return { success: true };
+        }
+
+        case 'log_daily_progress': {
+          if (payload.session_date !== today) {
+            return { success: false, message: `Physical progress can only be logged for today (${today}).` };
+          }
+          const w = Number(payload.weight_kg);
+          const h = Number(payload.height_cm);
+          if (w <= 15 || h <= 50) return { success: false, message: 'Enter valid weight (kg) and height (cm).' };
+          const bmiInfo = computeBmiDetails(w, h);
+          const existing = db.progress.find(p => Number(p.member_id) === Number(payload.member_id) && p.session_date === today);
+          if (existing) {
+            existing.login_recorded_at = nowTimeStr();
+            existing.weight_kg = w;
+            existing.height_cm = h;
+            existing.bmi_value = bmiInfo.bmi;
+            existing.bmi_category = bmiInfo.category;
+            existing.workout_focus = String(payload.workout_focus || 'Full Body');
+            existing.daily_notes = String(payload.daily_notes || '');
+          } else {
+            const progressId = db.progress.reduce((max, p) => Math.max(max, Number(p.progress_id)), 0) + 1;
+            db.progress.push({
+              progress_id: progressId,
+              member_id: Number(payload.member_id),
+              session_date: today,
+              login_recorded_at: nowTimeStr(),
+              weight_kg: w,
+              height_cm: h,
+              bmi_value: bmiInfo.bmi,
+              bmi_category: bmiInfo.category,
+              workout_focus: String(payload.workout_focus || 'Full Body'),
+              daily_notes: String(payload.daily_notes || '')
+            });
+          }
+          const g = db.goals.find(x => Number(x.member_id) === Number(payload.member_id));
+          if (g) g.height_cm = h;
+          saveDb(db);
+          return { success: true, session_date: today, bmi: bmiInfo.bmi, category: bmiInfo.category };
+        }
+
+        case 'check_in': {
+          const m = db.members.find(x => Number(x.member_id) === Number(payload.member_id));
+          if (!m || m.status === 'Expired') return { success: false, message: 'Membership is EXPIRED! Renew before check-in.' };
+          const attId = db.attendance.reduce((max, a) => Math.max(max, Number(a.attendance_id)), 0) + 1;
+          const timeIn = nowTimeStr();
+          db.attendance.push({
+            attendance_id: attId,
+            member_id: m.member_id,
+            time_in: timeIn,
+            time_out: '—',
+            status: 'Inside Gym',
+            log_date: today
+          });
+          saveDb(db);
+          return { success: true, time_in: timeIn };
+        }
+
+        case 'check_out': {
+          const att = db.attendance.find(a => Number(a.attendance_id) === Number(payload.attendance_id));
+          if (att) {
+            att.time_out = nowTimeStr();
+            att.status = 'Checked Out';
+            saveDb(db);
+          }
+          return { success: true };
+        }
+
+        case 'add_product': {
+          const prodId = db.products.reduce((max, p) => Math.max(max, Number(p.product_id)), 0) + 1;
+          db.products.push({
+            product_id: prodId,
+            product_code: `P-${String(prodId).padStart(2, '0')}`,
+            product_name: String(payload.name || '').trim(),
+            category: payload.category || 'Supplements',
+            price: Number(payload.price || 0),
+            stock_qty: Number(payload.stock || 0)
+          });
+          saveDb(db);
+          return { success: true };
+        }
+
+        case 'restock': {
+          const prod = db.products.find(p => Number(p.product_id) === Number(payload.product_id));
+          if (prod) {
+            prod.stock_qty = Number(prod.stock_qty) + 5;
+            saveDb(db);
+          }
+          return { success: true };
+        }
+
+        case 'checkout_cart': {
+          const cart = Array.isArray(payload.cart) ? payload.cart : [];
+          if (!cart.length) return { success: false, message: 'Cart is empty.' };
+          let total = 0;
+          const parts = [];
+          cart.forEach(item => {
+            const qty = Math.max(1, Number(item.qty || 1));
+            const price = Number(item.price || 0);
+            total += price * qty;
+            parts.push(`${qty}x ${item.name}`);
+            const p = db.products.find(x => Number(x.product_id) === Number(item.product_id));
+            if (p) p.stock_qty = Math.max(0, Number(p.stock_qty) - qty);
+          });
+          const saleId = db.sales.reduce((max, s) => Math.max(max, Number(s.sale_id)), 0) + 1;
+          const invNo = `INV-${500 + saleId}`;
+          db.sales.push({
+            sale_id: saleId,
+            invoice_no: invNo,
+            items_summary: parts.join(', '),
+            total_amount: total,
+            payment_method: payload.method || 'Cash',
+            sale_date: today
+          });
+          saveDb(db);
+          return { success: true, invoice_no: invNo, total };
+        }
+
+        case 'update_token': {
+          const t = db.tokens.find(x => x.token_key === payload.key);
+          if (t) {
+            t.token_value = String(payload.value || '');
+            saveDb(db);
+          }
+          return { success: true };
+        }
+
+        case 'update_logo': {
+          if (db.assets.gymrat_logo) {
+            db.assets.gymrat_logo.svg_markup = String(payload.svg_markup || '');
+            saveDb(db);
+          }
+          return { success: true };
+        }
+
+        case 'update_plan': {
+          const p = db.plans.find(x => Number(x.plan_id) === Number(payload.plan_id));
+          if (p) {
+            p.duration_days = Number(payload.duration_days);
+            p.price = Number(payload.price);
+            saveDb(db);
+          }
+          return { success: true };
+        }
+
+        default:
+          return { success: false, message: 'Unknown action' };
       }
     }
 
@@ -372,8 +849,8 @@
 
     async function syncAll() {
       const data = await api('bootstrap');
-      if (!data || data.error || data.success === false) return;
-      state.serverDate = data.server_date || new Date().toISOString().slice(0, 10);
+      if (!data) return;
+      state.serverDate = data.server_date || todayIso();
       state.tokens = data.tokens || [];
       state.assets = data.assets || {};
       state.permissions = data.permissions || [];
@@ -452,7 +929,7 @@
 
     async function completeSessionLogin(user, loginDate, loginTime) {
       state.user = user;
-      state.loginDate = loginDate || state.serverDate || new Date().toISOString().slice(0, 10);
+      state.loginDate = loginDate || state.serverDate || todayIso();
       state.loginTime = loginTime || '';
       state.cart = [];
       await syncAll();
@@ -712,8 +1189,7 @@
         phone: document.getElementById('new-mem-phone').value.trim(),
         password: document.getElementById('new-mem-pass').value.trim(),
         plan_id: Number(document.getElementById('new-mem-plan').value),
-        method: document.getElementById('new-mem-method').value,
-        user_id: state.user?.user_id || 1
+        method: document.getElementById('new-mem-method').value
       });
       if (!res || !res.success) return showToast(res?.message || 'Registration failed');
       await syncAll();
@@ -756,7 +1232,7 @@
 
     async function renewMember(memberId) {
       const m = state.members.find(x => Number(x.member_id) === Number(memberId));
-      const res = await api('renew_member', { member_id: memberId, method: 'Cash', user_id: state.user?.user_id || 1 });
+      const res = await api('renew_member', { member_id: memberId, method: 'Cash' });
       if (!res || !res.success) return showToast(res?.message || 'Renewal failed');
       await syncAll();
       showToast(`Renewed ${m ? m.full_name : 'member'} (${res.or_number})`);
@@ -945,8 +1421,7 @@
     async function checkoutPosCart() {
       const res = await api('checkout_cart', {
         cart: state.cart,
-        method: document.getElementById('pos-method').value,
-        user_id: state.user?.user_id || 1
+        method: document.getElementById('pos-method').value
       });
       if (!res || !res.success) return showToast(res?.message || 'Checkout failed');
       state.cart = [];
@@ -973,7 +1448,7 @@
     function renderSchemaStudio() {
       const currentLogoSvg = state.assets.gymrat_logo?.svg_markup || '';
       return `
-        ${getModuleHeader('schema-studio')}
+        ${getModuleHeader('schema-studio', `<button class="btn-danger" onclick="resetDemoDatabase()">Reset Default Data</button>`)}
         <div class="two-col">
           <div class="card">
             <div class="card-header"><h2 class="card-title">Membership Plans Editor</h2></div>
@@ -1004,10 +1479,10 @@
               <svg class="gymrat-logo" data-logo-slot="true" viewBox="0 0 360 115" width="220" height="70"></svg>
             </div>
             <div class="form-group">
-              <label>SVG Markup (ui_vector_assets.gymrat_logo)</label>
+              <label>SVG Markup</label>
               <textarea id="studio-logo-svg" rows="4" style="font-family:monospace; font-size:12px;">${escapeHtml(currentLogoSvg)}</textarea>
             </div>
-            <button class="btn-primary" style="width:100%;" onclick="saveStudioLogo()">Update Logo in Database</button>
+            <button class="btn-primary" style="width:100%;" onclick="saveStudioLogo()">Update Logo</button>
           </div>
         </div>
 
@@ -1027,7 +1502,7 @@
           </div>
 
           <div class="card">
-            <div class="card-header"><h2 class="card-title">Foreign Key Relationships (${state.relationships.length})</h2></div>
+            <div class="card-header"><h2 class="card-title">Relational Schema Map (${state.relationships.length})</h2></div>
             <div class="table-wrap"><table>
               <thead><tr><th>Table</th><th>Column</th><th>References</th></tr></thead>
               <tbody>${state.relationships.map(r => `<tr><td>${r.TABLE_NAME}</td><td>${r.COLUMN_NAME}</td><td>${r.REFERENCED_TABLE_NAME}.${r.REFERENCED_COLUMN_NAME}</td></tr>`).join('')}</tbody>
@@ -1059,6 +1534,12 @@
       await api('update_token', { key, value: val });
       await syncAll();
       showToast(`Updated ${key}`);
+    }
+
+    async function resetDemoDatabase() {
+      localStorage.removeItem(STORAGE_KEY);
+      await syncAll();
+      showToast('Reset to default GYMRAT records');
     }
 
     function getActiveMemberProfile() {
