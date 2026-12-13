@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#f97316" />
+  <link rel="manifest" href="manifest.json" />
+  <title>GYMRAT — Official Gym & Fitness App</title>
+  <style>
+    :root {
+      --bg-main: #000000;
+      --bg-surface: #111111;
+      --bg-card: #18181b;
+      --bg-card-hover: #222226;
+      --bg-input: #09090b;
+      --border: #27272a;
+      --border-light: #3f3f46;
+      --text-primary: #ffffff;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --accent: #f97316;
+      --accent-hover: #ea580c;
+      --accent-soft: rgba(249, 115, 22, 0.15);
+      --green: #22c55e;
+      --green-soft: rgba(34, 197, 94, 0.15);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.15);
+      --blue: #3b82f6;
+      --blue-soft: rgba(59, 130, 246, 0.15);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body { font-family: var(--font); background-color: var(--bg-main); color: var(--text-primary); line-height: 1.5; min-height: 100vh; overflow-x: hidden; }
+    .hidden { display: none !important; }
+    .gymrat-logo { display: inline-block; background: #000000; user-select: none; max-width: 100%; height: auto; }
+
+    button { font-family: inherit; cursor: pointer; border: none; border-radius: var(--radius-sm); font-weight: 600; font-size: 14px; min-height: 40px; transition: all 0.15s ease; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    button:active { transform: scale(0.98); }
+    .btn-primary { background: var(--accent); color: #ffffff; padding: 10px 16px; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary { background: var(--bg-card-hover); color: var(--text-primary); border: 1px solid var(--border-light); padding: 9px 14px; }
+    .btn-success { background: var(--green-soft); color: var(--green); border: 1px solid rgba(34, 197, 94, 0.3); padding: 6px 10px; font-size: 12px; min-height: 36px; }
+    .btn-danger { background: var(--red-soft); color: var(--red); border: 1px solid rgba(239, 68, 68, 0.3); padding: 6px 10px; font-size: 12px; min-height: 36px; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; min-height: 36px; }
+
+    input, select, textarea { font-family: inherit; background: var(--bg-input); border: 1px solid var(--border-light); color: var(--text-primary); padding: 10px 12px; border-radius: var(--radius-sm); font-size: 15px; width: 100%; outline: none; min-height: 42px; }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    label { display: block; font-size: 11px; font-weight: 700; color: var(--text-secondary); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.4px; }
+
+    #auth-view { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 14px; background: radial-gradient(circle at top, #18181b 0%, #000000 70%); }
+    .auth-card { width: 100%; max-width: 440px; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px 16px; }
+    .auth-logo-wrap { text-align: center; background: #000000; border: 1px solid var(--border); border-radius: 12px; padding: 14px 10px; margin-bottom: 12px; }
+    .auth-subtitle { text-align: center; color: var(--text-secondary); font-size: 13px; margin-bottom: 14px; }
+    .install-hint { font-size: 12px; color: var(--text-secondary); background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; }
+    .auth-mode-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 16px; }
+    .auth-mode-btn { background: var(--bg-card); border: 1px solid var(--border); color: var(--text-secondary); padding: 9px 6px; font-size: 12px; }
+    .auth-mode-btn.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+    .form-group { margin-bottom: 13px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    #app-view { display: flex; min-height: 100vh; }
+    .sidebar { width: 255px; background: var(--bg-surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; position: fixed; top: 0; bottom: 0; left: 0; z-index: 40; }
+    .sidebar-header { padding: 16px; background: #000000; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: center; }
+    .nav-list { padding: 14px 10px; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+    .nav-item { width: 100%; justify-content: flex-start; padding: 11px 14px; background: transparent; color: var(--text-secondary); font-size: 14px; border-radius: var(--radius-sm); }
+    .nav-item.active { background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(249, 115, 22, 0.3); }
+    .sidebar-footer { padding: 14px; border-top: 1px solid var(--border); }
+
+    .main-wrapper { flex: 1; margin-left: 255px; display: flex; flex-direction: column; min-width: 0; padding-bottom: 88px; }
+    .topbar { min-height: 60px; background: #000000; border-bottom: 1px solid var(--border); padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; position: sticky; top: 0; z-index: 30; }
+    .topbar-left, .topbar-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .mobile-brand { display: none; }
+    .role-badge { font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(249, 115, 22, 0.35); text-transform: uppercase; }
+    .date-pill { font-size: 11px; font-weight: 600; padding: 4px 9px; border-radius: 999px; background: var(--bg-card); color: var(--text-secondary); border: 1px solid var(--border); }
+    .content-area { padding: 18px; max-width: 1200px; width: 100%; margin: 0 auto; }
+
+    .page-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 18px; }
+    .page-title { font-size: 20px; font-weight: 700; }
+    .page-sub { font-size: 13px; color: var(--text-secondary); }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+    .kpi-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 15px; }
+    .kpi-label { font-size: 11px; color: var(--text-secondary); font-weight: 700; text-transform: uppercase; }
+    .kpi-value { font-size: 24px; font-weight: 800; margin: 5px 0 3px; word-break: break-word; }
+    .kpi-trend { font-size: 12px; color: var(--green); }
+
+    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 15px; margin-bottom: 16px; }
+    .card-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+    .card-title { font-size: 16px; font-weight: 700; }
+    .two-col, .shop-layout { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; }
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; width: 100%; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
+    th { color: var(--text-secondary); font-weight: 600; padding: 10px; border-bottom: 1px solid var(--border); white-space: nowrap; font-size: 11px; text-transform: uppercase; }
+    td { padding: 11px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .badge-green { background: var(--green-soft); color: var(--green); }
+    .badge-red { background: var(--red-soft); color: var(--red); }
+    .badge-blue { background: var(--blue-soft); color: var(--blue); }
+    .badge-orange { background: var(--accent-soft); color: var(--accent); }
+
+    .qr-card { background: #ffffff; color: #000000; border-radius: 12px; padding: 16px; text-align: center; max-width: 260px; margin: 0 auto; }
+    .qr-grid { display: grid; grid-template-columns: repeat(15, 1fr); width: 156px; height: 156px; margin: 10px auto; border: 4px solid #000000; background: #ffffff; }
+    .qr-cell-dark { background: #000000; }
+    .qr-cell-light { background: #ffffff; }
+
+    .bmi-readout { background: var(--bg-surface); border: 1px solid var(--border-light); border-radius: var(--radius); padding: 14px; margin-bottom: 14px; }
+    .bmi-score { font-size: 30px; font-weight: 900; color: var(--accent); line-height: 1.1; }
+    .bmi-scale { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 12px; font-size: 10px; text-align: center; }
+    .bmi-zone { padding: 6px 3px; border-radius: 6px; border: 1px solid var(--border); color: var(--text-secondary); }
+    .bmi-zone.active-zone { border-color: var(--accent); background: var(--accent-soft); color: #ffffff; font-weight: 700; }
+
+    .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+    .product-card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+    .product-name { font-weight: 700; font-size: 14px; }
+    .product-price { color: var(--accent); font-weight: 800; font-size: 15px; }
+    .product-stock { font-size: 12px; color: var(--text-secondary); }
+    .cart-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+    .tabs { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 14px; padding-bottom: 4px; }
+    .tab-btn { background: var(--bg-surface); border: 1px solid var(--border); color: var(--text-secondary); padding: 8px 12px; white-space: nowrap; font-size: 12px; }
+    .tab-btn.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+
+    .studio-row { display: grid; grid-template-columns: 1.1fr 1fr auto; gap: 8px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .studio-row:last-child { border-bottom: none; }
+    .studio-input { min-height: 36px; padding: 6px 10px; font-size: 13px; }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.82); display: flex; align-items: center; justify-content: center; padding: 12px; z-index: 60; }
+    .modal { background: var(--bg-surface); border: 1px solid var(--border-light); border-radius: 14px; width: 100%; max-width: 460px; padding: 18px; max-height: 90vh; overflow-y: auto; }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .receipt-box { background: #ffffff; color: #000000; padding: 16px; border-radius: 8px; font-family: "Courier New", Courier, monospace; font-size: 13px; }
+    .receipt-divider { border-top: 1px dashed #666; margin: 10px 0; }
+
+    .bottom-nav { display: none; position: fixed; bottom: 0; left: 0; right: 0; background: #09090b; border-top: 1px solid var(--border); z-index: 45; padding: 4px 2px; justify-content: space-around; overflow-x: auto; }
+    .bottom-nav-btn { background: transparent; color: var(--text-secondary); flex-direction: column; font-size: 10px; padding: 4px 2px; gap: 2px; flex: 1; min-width: 56px; min-height: 50px; }
+    .bottom-nav-btn.active { color: var(--accent); }
+    #toast { position: fixed; bottom: 78px; right: 14px; left: 14px; max-width: 420px; margin-left: auto; background: #18181b; border: 1px solid var(--accent); color: #ffffff; padding: 12px 14px; border-radius: 10px; font-size: 13px; font-weight: 600; z-index: 80; }
+    .member-pass { background: linear-gradient(135deg, #18181b 0%, #09090b 100%); border: 1px solid var(--accent); border-radius: 16px; padding: 16px; }
+
+    @media print {
+      body * { visibility: hidden; }
+      #modal-container, #modal-container * { visibility: visible; }
+      #modal-container { position: static; background: none; padding: 0; }
+      .modal { border: none; box-shadow: none; max-height: none; }
+      .no-print { display: none !important; }
+    }
+
+    @media (max-width: 900px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .two-col, .shop-layout { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      .sidebar { display: none; }
+      .main-wrapper { margin-left: 0; }
+      .mobile-brand { display: flex; align-items: center; }
+      .bottom-nav { display: flex; }
+      .content-area { padding: 12px; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .studio-row { grid-template-columns: 1fr; }
+      .page-title { font-size: 18px; }
+      .kpi-value { font-size: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="auth-view">
+    <div class="auth-card">
+      <div class="auth-logo-wrap">
+        <svg class="gymrat-logo" data-logo-slot="true" viewBox="0 0 360 115" width="220" height="70"></svg>
+      </div>
+      <p class="auth-subtitle" id="ui-brand-subtitle">Official Gym Management, Fitness & POS App</p>
+
+      <button type="button" id="install-app-btn" class="btn-primary hidden" style="width:100%; margin-bottom:10px;" onclick="installPwaApp()">
+        Install GYMRAT App (Phone & Windows)
+      </button>
+      <div id="manual-install-hint" class="install-hint hidden"></div>
+
+      <div class="auth-mode-tabs">
+        <button type="button" class="auth-mode-btn active" id="mode-login-btn" onclick="setAuthMode('login')">Sign In</button>
+        <button type="button" class="auth-mode-btn" id="mode-qr-btn" onclick="setAuthMode('qr')">QR Login</button>
+        <button type="button" class="auth-mode-btn" id="mode-register-btn" onclick="setAuthMode('register')">Register</button>
+      </div>
+
+      <form id="auth-login-form" onsubmit="handleStandardLogin(event)">
+        <div class="form-group">
+          <label>Full Name / Username / Member Code</label>
+          <input type="text" id="login-user" placeholder="e.g., Riendell Postanes, admin, or GR-1001" required />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="login-pass" placeholder="Enter password" required />
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%; padding:12px;">Sign In</button>
+      </form>
+
+      <div id="auth-qr-panel" class="hidden">
+        <div class="form-group">
+          <label>Unique QR Token / Code</label>
+          <input type="text" id="qr-login-input" placeholder="e.g., GYMRAT-QR-ADMIN01 or GYMRAT-QR-GR1001" />
+        </div>
+        <div style="display:flex; gap:8px; margin-bottom:10px;">
+          <button type="button" class="btn-primary" style="flex:1; padding:11px;" onclick="handleQrLogin()">Login with QR</button>
+          <button type="button" class="btn-secondary" style="padding:11px;" onclick="startCameraQrScan('qr-login-input')">Camera</button>
+        </div>
+        <video id="qr-video-preview" class="hidden" style="width:100%; border-radius:10px; border:1px solid var(--border-light); margin-top:8px;" playsinline></video>
+      </div>
+
+      <form id="auth-register-form" class="hidden" onsubmit="handleSelfRegister(event)">
+        <div class="form-group"><label>Full Name</label><input type="text" id="reg-name" placeholder="Enter full name" required /></div>
+        <div class="form-group"><label>Contact Number</label><input type="text" id="reg-phone" placeholder="09XX-XXX-XXXX" required /></div>
+        <div class="form-group"><label>Password</label><input type="password" id="reg-pass" value="member123" required /></div>
+        <div class="grid-2">
+          <div class="form-group"><label>Membership Plan</label><select id="reg-plan"></select></div>
+          <div class="form-group"><label>Payment Method</label><select id="reg-method"><option value="Cash">Cash</option><option value="GCash">GCash</option><option value="Card">Card</option></select></div>
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%; padding:12px;">Register & Generate Unique QR</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="app-view" class="hidden">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <svg class="gymrat-logo" data-logo-slot="true" viewBox="0 0 360 115" width="175" height="56"></svg>
+      </div>
+      <nav class="nav-list" id="desktop-nav"></nav>
+      <div class="sidebar-footer">
+        <div id="logged-user-info" style="font-size:12px; color:var(--text-secondary); margin-bottom:4px;"></div>
+        <div id="logged-session-date" style="font-size:11px; color:var(--accent); margin-bottom:8px;"></div>
+        <button id="sidebar-install-btn" class="btn-secondary hidden" style="width:100%; margin-bottom:6px;" onclick="installPwaApp()">Install App</button>
+        <button class="btn-secondary" style="width:100%" onclick="logout()">Sign Out</button>
+      </div>
+    </aside>
+
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="mobile-brand">
+            <svg class="gymrat-logo" data-logo-slot="true" viewBox="0 0 360 115" width="108" height="34"></svg>
+          </div>
+          <span class="role-badge" id="active-role-badge">USER</span>
+          <span class="date-pill" id="topbar-login-date">Date: —</span>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn-primary btn-sm hidden" id="topbar-install-btn" onclick="installPwaApp()">Install</button>
+          <button class="btn-secondary btn-sm" onclick="showCurrentUserQrModal()">My QR</button>
+          <button class="btn-secondary btn-sm" onclick="openQrReaderModal()">QR Reader</button>
+          <button class="btn-secondary btn-sm" onclick="logout()">Sign Out</button>
+        </div>
+      </header>
+      <main class="content-area" id="main-content"></main>
+    </div>
+
+    <nav class="bottom-nav" id="mobile-nav"></nav>
+  </div>
+
+  <div id="modal-container" class="modal-backdrop hidden" onclick="closeModalOnBackdrop(event)">
+    <div class="modal" id="modal-box"></div>
+  </div>
+  <div id="toast" class="hidden"></div>
+
+  <script>
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    let deferredInstallPrompt = null;
+    function setInstallButtonsVisible(show) {
+      ['install-app-btn', 'topbar-install-btn', 'sidebar-install-btn'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', !show);
+      });
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      setInstallButtonsVisible(true);
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      setInstallButtonsVisible(false);
+      showToast('GYMRAT installed on your device!');
+    });
+
+    (() => {
+      const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      const hint = document.getElementById('manual-install-hint');
+      if (!standalone && isIos && hint) {
+        hint.classList.remove('hidden');
+        hint.textContent = 'iPhone/iPad: Tap Share (square with arrow) then "Add to Home Screen" to install GYMRAT.';
+      }
+    })();
+
+    async function installPwaApp() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice?.outcome === 'accepted') {
+          deferredInstallPrompt = null;
+          setInstallButtonsVisible(false);
+        }
+        return;
+      }
+      showToast('On Windows Chrome/Edge: click the install icon in the address bar or menu -> Install.');
+    }
+
+    const state = {
+      user: null, loginDate: null, loginTime: null, serverDate: null,
+      tokens: [], branding: {}, assets: {}, permissions: [], plans: [],
+      members: [], goals: [], progress: [], payments: [], attendance: [],
+      products: [], sales: [], relationships: [],
+      activeTab: 'dashboard', reportTab: 'membership', cart: []
+    };
+
+    let qrStream = null;
+    let qrScanTimer = null;
+
+    async function api(action, payload = null) {
+      try {
+        const opts = payload
+          ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }
+          : { method: 'GET' };
+        const res = await fetch(`api.php?action=${encodeURIComponent(action)}`, opts);
+        const text = await res.text();
+        try {
+          return JSON.parse(text);
+        } catch (e) {
+          return { success: false, message: 'Server returned invalid response: ' + text.slice(0, 140) };
+        }
+      } catch (err) {
+        return { success: false, message: 'Network error reaching api.php. Check server & URL.' };
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function applyDatabaseUI() {
+      const root = document.documentElement.style;
+      state.branding = {};
+      state.tokens.forEach(t => {
+        if (t.token_key.startsWith('--')) root.setProperty(t.token_key, t.token_value);
+        else state.branding[t.token_key] = t.token_value;
+      });
+
+      if (state.assets.gymrat_logo) {
+        const logoAsset = state.assets.gymrat_logo;
+        document.querySelectorAll('[data-logo-slot="true"]').forEach(svg => {
+          svg.setAttribute('viewBox', logoAsset.viewbox || '0 0 360 115');
+          svg.innerHTML = logoAsset.svg_markup;
+        });
+      }
+
+      if (state.branding.brand_name) document.title = `${state.branding.brand_name} — Official Gym & Fitness App`;
+      if (state.branding.brand_subtitle) document.getElementById('ui-brand-subtitle').textContent = state.branding.brand_subtitle;
+
+      const regPlanSel = document.getElementById('reg-plan');
+      if (regPlanSel && state.plans.length) {
+        regPlanSel.innerHTML = state.plans.map(p => `<option value="${p.plan_id}">${p.plan_name} (${cur()}${Number(p.price).toLocaleString()})</option>`).join('');
+      }
+    }
+
+    async function syncAll() {
+      const data = await api('bootstrap');
+      if (!data || data.error || data.success === false) return;
+      state.serverDate = data.server_date || new Date().toISOString().slice(0, 10);
+      state.tokens = data.tokens || [];
+      state.assets = data.assets || {};
+      state.permissions = data.permissions || [];
+      state.plans = data.plans || [];
+      state.members = data.members || [];
+      state.goals = data.goals || [];
+      state.progress = data.progress || [];
+      state.payments = data.payments || [];
+      state.attendance = data.attendance || [];
+      state.products = data.products || [];
+      state.sales = data.sales || [];
+      state.relationships = data.relationships || [];
+      applyDatabaseUI();
+      if (state.user) {
+        renderNav();
+        renderContent();
+      }
+    }
+
+    syncAll();
+
+    function setAuthMode(mode) {
+      stopCameraQrScan();
+      ['login', 'qr', 'register'].forEach(m => document.getElementById(`mode-${m}-btn`).classList.toggle('active', m === mode));
+      document.getElementById('auth-login-form').classList.toggle('hidden', mode !== 'login');
+      document.getElementById('auth-qr-panel').classList.toggle('hidden', mode !== 'qr');
+      document.getElementById('auth-register-form').classList.toggle('hidden', mode !== 'register');
+    }
+
+    async function handleStandardLogin(e) {
+      e.preventDefault();
+      const res = await api('login', {
+        username: document.getElementById('login-user').value.trim(),
+        password: document.getElementById('login-pass').value.trim()
+      });
+      if (!res || !res.success) return showToast(res?.message || 'Invalid credentials');
+      completeSessionLogin(res.user, res.login_date, res.login_time);
+    }
+
+    async function handleQrLogin() {
+      const qrCode = document.getElementById('qr-login-input').value.trim();
+      if (!qrCode) return showToast('Enter or scan a QR token first');
+      const res = await api('qr_login', { qr_code: qrCode });
+      if (!res || !res.success) return showToast(res?.message || 'QR code not recognized');
+      stopCameraQrScan();
+      completeSessionLogin(res.user, res.login_date, res.login_time);
+    }
+
+    async function handleSelfRegister(e) {
+      e.preventDefault();
+      const memberName = document.getElementById('reg-name').value.trim();
+      const res = await api('register_member', {
+        name: memberName,
+        phone: document.getElementById('reg-phone').value.trim(),
+        password: document.getElementById('reg-pass').value.trim(),
+        plan_id: Number(document.getElementById('reg-plan').value),
+        method: document.getElementById('reg-method').value
+      });
+      if (!res || !res.success) return showToast(res?.message || 'Registration failed');
+      await syncAll();
+      openModal(`
+        <div class="modal-header"><h3>Unique QR Pass Issued</h3><button class="btn-secondary btn-sm" onclick="closeModal()">✕</button></div>
+        <p style="font-size:13px; color:var(--text-secondary); margin-bottom:10px;">
+          Sign in with <strong>${escapeHtml(memberName)}</strong> or <strong>${res.member_code}</strong> • Password: <strong>${escapeHtml(res.password)}</strong>
+        </p>
+        ${buildQrPassHtml(res.member_code, res.qr_token, memberName)}
+        <button class="btn-primary" style="width:100%; margin-top:14px;" onclick="quickEnterRegistered('${res.qr_token}')">Open App Now</button>
+      `);
+    }
+
+    async function quickEnterRegistered(qrToken) {
+      closeModal();
+      const res = await api('qr_login', { qr_code: qrToken });
+      if (res && res.success) completeSessionLogin(res.user, res.login_date, res.login_time);
+    }
+
+    async function completeSessionLogin(user, loginDate, loginTime) {
+      state.user = user;
+      state.loginDate = loginDate || state.serverDate || new Date().toISOString().slice(0, 10);
+      state.loginTime = loginTime || '';
+      state.cart = [];
+      await syncAll();
+
+      const allowed = state.permissions.filter(p => p.role_name === state.user.role);
+      state.activeTab = allowed.length ? allowed[0].module_id : 'dashboard';
+
+      document.getElementById('auth-view').classList.add('hidden');
+      document.getElementById('app-view').classList.remove('hidden');
+      document.getElementById('active-role-badge').textContent = state.user.role.toUpperCase();
+      document.getElementById('logged-user-info').textContent = `${state.user.full_name} • ${state.user.qr_token}`;
+      document.getElementById('logged-session-date').textContent = `Login Day: ${state.loginDate}`;
+      document.getElementById('topbar-login-date').textContent = `Login Day: ${state.loginDate}`;
+
+      renderNav();
+      renderContent();
+      showToast(`Signed in as ${state.user.full_name}`);
+    }
+
+    function logout() {
+      stopCameraQrScan();
+      state.user = null;
+      state.loginDate = null;
+      document.getElementById('app-view').classList.add('hidden');
+      document.getElementById('auth-view').classList.remove('hidden');
+      setAuthMode('login');
+    }
+
+    async function startCameraQrScan(targetInputId) {
+      const video = document.getElementById('qr-video-preview');
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !('BarcodeDetector' in window)) {
+        return showToast('Camera barcode scanner unsupported—type or paste QR token.');
+      }
+      try {
+        stopCameraQrScan();
+        qrStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        video.srcObject = qrStream;
+        video.classList.remove('hidden');
+        await video.play();
+        const detector = new BarcodeDetector({ formats: ['qr_code'] });
+        qrScanTimer = setInterval(async () => {
+          if (video.readyState === video.HAVE_ENOUGH_DATA) {
+            const barcodes = await detector.detect(video);
+            if (barcodes.length > 0 && barcodes[0].rawValue) {
+              document.getElementById(targetInputId).value = barcodes[0].rawValue;
+              stopCameraQrScan();
+              showToast(`Scanned QR: ${barcodes[0].rawValue}`);
+              if (targetInputId === 'qr-login-input') handleQrLogin();
+            }
+          }
+        }, 350);
+      } catch (err) {
+        showToast('Camera unavailable—enter QR token manually.');
+      }
+    }
+
+    function stopCameraQrScan() {
+      if (qrScanTimer) { clearInterval(qrScanTimer); qrScanTimer = null; }
+      if (qrStream) { qrStream.getTracks().forEach(t => t.stop()); qrStream = null; }
+      const video = document.getElementById('qr-video-preview');
+      if (video) { video.classList.add('hidden'); video.srcObject = null; }
+    }
+
+    function showCurrentUserQrModal() {
+      if (!state.user) return;
+      openModal(`
+        <div class="modal-header"><h3>My Unique QR Code</h3><button class="btn-secondary btn-sm" onclick="closeModal()">✕</button></div>
+        ${buildQrPassHtml(state.user.username.toUpperCase(), state.user.qr_token, `${state.user.full_name} (${state.user.role.toUpperCase()})`)}
+        <div style="display:flex; gap:8px; margin-top:14px;">
+          <button class="btn-secondary btn-sm" style="flex:1;" onclick="copyQrString('${state.user.qr_token}')">Copy QR Token</button>
+          <button class="btn-primary btn-sm" style="flex:1;" onclick="closeModal()">Done</button>
+        </div>
+      `);
+    }
+
+    function openQrReaderModal() {
+      openModal(`
+        <div class="modal-header"><h3>GYMRAT QR Code Reader</h3><button class="btn-secondary btn-sm" onclick="closeModal()">✕</button></div>
+        <div class="form-group"><label>Scan or Paste QR Token</label><input type="text" id="modal-qr-input" placeholder="e.g., GYMRAT-QR-ADMIN01 or GYMRAT-QR-GR1001" /></div>
+        <div style="display:flex; gap:8px; margin-bottom:12px;">
+          <button class="btn-primary btn-sm" style="flex:1;" onclick="readAndInspectQr()">Read QR</button>
+          <button class="btn-secondary btn-sm" onclick="startModalCameraScan()">Camera Scan</button>
+        </div>
+        <video id="modal-qr-video" class="hidden" style="width:100%; border-radius:8px; margin-bottom:10px;" playsinline></video>
+        <div id="qr-reader-result" style="font-size:13px; color:var(--text-secondary);"></div>
+      `);
+    }
+
+    async function startModalCameraScan() {
+      const video = document.getElementById('modal-qr-video');
+      if (!navigator.mediaDevices || !('BarcodeDetector' in window)) return showToast('Enter QR token manually in this browser.');
+      try {
+        stopCameraQrScan();
+        qrStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        video.srcObject = qrStream;
+        video.classList.remove('hidden');
+        await video.play();
+        const detector = new BarcodeDetector({ formats: ['qr_code'] });
+        qrScanTimer = setInterval(async () => {
+          if (video.readyState === video.HAVE_ENOUGH_DATA) {
+            const codes = await detector.detect(video);
+            if (codes.length > 0 && codes[0].rawValue) {
+              document.getElementById('modal-qr-input').value = codes[0].rawValue;
+              stopCameraQrScan();
+              readAndInspectQr();
+            }
+          }
+        }, 350);
+      } catch (e) {
+        showToast('Camera permission denied.');
+      }
+    }
+
+    function readAndInspectQr() {
+      const raw = document.getElementById('modal-qr-input').value.trim();
+      const foundMember = state.members.find(m => m.qr_token === raw || m.member_code === raw);
+      const box = document.getElementById('qr-reader-result');
+      if (foundMember) {
+        const canCheckIn = (state.user?.role === 'admin' || state.user?.role === 'staff');
+        box.innerHTML = `
+          <div style="background:var(--bg-card); border:1px solid var(--border-light); border-radius:10px; padding:12px;">
+            <div><strong>Member:</strong> ${escapeHtml(foundMember.full_name)} (${foundMember.member_code})</div>
+            <div><strong>QR Token:</strong> <span style="color:var(--accent);">${foundMember.qr_token}</span></div>
+            <div><strong>Plan:</strong> ${foundMember.plan_name} • <strong>Status:</strong> ${foundMember.status}</div>
+            ${canCheckIn ? `<button class="btn-success" style="margin-top:10px; width:100%;" onclick="quickCheckInMember(${foundMember.member_id})">Check In Member</button>` : ''}
+          </div>
+        `;
+        return;
+      }
+      box.innerHTML = `<div style="background:var(--bg-card); border:1px solid var(--border-light); border-radius:10px; padding:12px;"><div><strong>Scanned QR Token:</strong> <span style="color:var(--accent);">${escapeHtml(raw)}</span></div><div style="margin-top:6px;">Use <strong>QR Login</strong> to sign in with this unique token.</div></div>`;
+    }
+
+    async function quickCheckInMember(memberId) {
+      const res = await api('check_in', { member_id: memberId });
+      if (!res || !res.success) return showToast(res?.message || 'Check-in failed');
+      closeModal();
+      await syncAll();
+      showToast(`Checked in at ${res.time_in}`);
+    }
+
+    function buildQrPassHtml(codeLabel, qrToken, subtitle) {
+      const cells = [];
+      for (let r = 0; r < 15; r++) {
+        for (let c = 0; c < 15; c++) {
+          const isFinder = (r < 4 && c < 4) || (r < 4 && c > 10) || (r > 10 && c < 4);
+          let dark = false;
+          if (isFinder) {
+            const borderEdge = (r === 0 || r === 3 || c === 0 || c === 3 || (r < 4 && (c === 11 || c === 14)) || (r > 10 && (c === 0 || c === 3)));
+            const centerDot = ((r === 1 || r === 2) && (c === 1 || c === 2)) || ((r === 1 || r === 2) && (c === 12 || c === 13)) || ((r === 12 || r === 13) && (c === 1 || c === 2));
+            dark = borderEdge || centerDot;
+          } else {
+            const codeChar = qrToken.charCodeAt((r * 15 + c) % qrToken.length);
+            dark = ((codeChar + r * 3 + c * 7) % 2) === 0;
+          }
+          cells.push(`<div class="${dark ? 'qr-cell-dark' : 'qr-cell-light'}"></div>`);
+        }
+      }
+      return `<div class="qr-card"><div style="font-weight:900; font-size:12px;">GYMRAT UNIQUE QR CODE</div><div class="qr-grid">${cells.join('')}</div><div style="font-weight:800; font-size:14px;">${escapeHtml(codeLabel)}</div><div style="font-size:11px; color:#333;">${escapeHtml(subtitle)}</div><div style="font-family:monospace; font-size:10px; color:#555;">${escapeHtml(qrToken)}</div></div>`;
+    }
+
+    function showMemberQrModal(memberId) {
+      const m = state.members.find(x => Number(x.member_id) === Number(memberId));
+      if (!m) return;
+      openModal(`<div class="modal-header"><h3>Member QR Pass</h3><button class="btn-secondary btn-sm" onclick="closeModal()">✕</button></div>${buildQrPassHtml(m.member_code, m.qr_token, m.full_name)}<div style="display:flex; gap:8px; margin-top:14px;"><button class="btn-secondary btn-sm" style="flex:1;" onclick="copyQrString('${m.qr_token}')">Copy QR Token</button><button class="btn-primary btn-sm" style="flex:1;" onclick="closeModal()">Close</button></div>`);
+    }
+
+    function copyQrString(token) { navigator.clipboard?.writeText(token); showToast(`Copied QR token: ${token}`); }
+    function switchTab(moduleId) { state.activeTab = moduleId; renderNav(); renderContent(); }
+
+    function getModuleHeader(moduleId, actionHtml = '') {
+      const mod = state.permissions.find(p => p.module_id === moduleId) || { module_title: moduleId, module_subtitle: '' };
+      return `<div class="page-header"><div><h1 class="page-title">${mod.module_title}</h1><p class="page-sub">${mod.module_subtitle}</p></div>${actionHtml}</div>`;
+    }
+
+    function renderNav() {
+      const items = state.permissions.filter(p => p.role_name === state.user.role);
+      document.getElementById('desktop-nav').innerHTML = items.map(item => `<button class="nav-item ${state.activeTab === item.module_id ? 'active' : ''}" onclick="switchTab('${item.module_id}')">${item.module_title.replace(' Management', '').replace(' Module', '')}</button>`).join('');
+      document.getElementById('mobile-nav').innerHTML = items.map(item => `<button class="bottom-nav-btn ${state.activeTab === item.module_id ? 'active' : ''}" onclick="switchTab('${item.module_id}')"><span>●</span><span>${item.mobile_short_label}</span></button>`).join('');
+    }
+
+    function renderContent() {
+      const container = document.getElementById('main-content');
+      switch (state.activeTab) {
+        case 'dashboard': container.innerHTML = renderDashboard(); break;
+        case 'members': container.innerHTML = renderMembers(); break;
+        case 'payments': container.innerHTML = renderPayments(); break;
+        case 'attendance': container.innerHTML = renderAttendance(); break;
+        case 'shop': container.innerHTML = renderShop(); break;
+        case 'reports': container.innerHTML = renderReports(); break;
+        case 'schema-studio': container.innerHTML = renderSchemaStudio(); break;
+        case 'member-home': container.innerHTML = renderMemberHome(); break;
+        case 'member-progress': container.innerHTML = renderMemberProgressAndBmi(); break;
+        case 'member-history': container.innerHTML = renderMemberHistory(); break;
+        case 'member-shop': container.innerHTML = renderMemberShop(); break;
+      }
+      applyDatabaseUI();
+      if (state.activeTab === 'member-progress') updateLiveBmiDetector();
+    }
+
+    function cur() { return state.branding.currency_symbol || '₱'; }
+
+    function renderDashboard() {
+      const activeCount = state.members.filter(m => m.status === 'Active').length;
+      const insideCount = state.attendance.filter(a => a.status === 'Inside Gym').length;
+      const memRev = state.payments.reduce((s, p) => s + Number(p.amount), 0);
+      const shopRev = state.sales.reduce((s, x) => s + Number(x.total_amount), 0);
+      return `
+        ${getModuleHeader('dashboard', `<button class="btn-primary btn-sm" onclick="openAddMemberModal()">+ Register Member</button>`)}
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-label">Active Members</div><div class="kpi-value">${activeCount}</div><div class="kpi-trend">${state.members.length} total</div></div>
+          <div class="kpi-card"><div class="kpi-label">In Gym</div><div class="kpi-value">${insideCount}</div><div class="kpi-trend">${state.attendance.length} logs</div></div>
+          <div class="kpi-card"><div class="kpi-label">Membership Rev</div><div class="kpi-value">${cur()}${memRev.toLocaleString()}</div><div class="kpi-trend">${state.payments.length} receipts</div></div>
+          <div class="kpi-card"><div class="kpi-label">Shop Sales</div><div class="kpi-value">${cur()}${shopRev.toLocaleString()}</div><div class="kpi-trend">${state.sales.length} invoices</div></div>
+        </div>
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">Recent Members</h2><button class="btn-secondary btn-sm" onclick="switchTab('members')">View All</button></div>
+            <div class="table-wrap"><table><thead><tr><th>Code</th><th>Name</th><th>Plan</th><th>Status</th></tr></thead><tbody>${state.members.slice(0, 5).map(m => `<tr><td><strong>${m.member_code}</strong></td><td>${escapeHtml(m.full_name)}</td><td>${m.plan_name}</td><td><span class="badge ${m.status === 'Active' ? 'badge-green' : 'badge-red'}">${m.status}</span></td></tr>`).join('')}</tbody></table></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">Live Gym Attendance</h2><button class="btn-secondary btn-sm" onclick="switchTab('attendance')">Check-In</button></div>
+            <div class="table-wrap"><table><thead><tr><th>Member</th><th>In</th><th>Status</th></tr></thead><tbody>${state.attendance.slice(0, 5).map(a => `<tr><td>${escapeHtml(a.member_name)}</td><td>${a.time_in}</td><td><span class="badge ${a.status === 'Inside Gym' ? 'badge-green' : 'badge-blue'}">${a.status}</span></td></tr>`).join('')}</tbody></table></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMembers() {
+      return `
+        ${getModuleHeader('members', `<button class="btn-primary btn-sm" onclick="openAddMemberModal()">+ Register Member</button>`)}
+        <div class="card"><div class="table-wrap"><table>
+          <thead><tr><th>Code</th><th>Member</th><th>Contact</th><th>Plan</th><th>Expires</th><th>Status</th><th>QR & Actions</th></tr></thead>
+          <tbody>${state.members.map(m => `<tr><td><strong>${m.member_code}</strong></td><td>${escapeHtml(m.full_name)}</td><td>${escapeHtml(m.contact_number)}</td><td>${m.plan_name}</td><td>${m.expiry_date}</td><td><span class="badge ${m.status === 'Active' ? 'badge-green' : 'badge-red'}">${m.status}</span></td><td style="display:flex; gap:5px;"><button class="btn-secondary btn-sm" onclick="showMemberQrModal(${m.member_id})">QR</button><button class="btn-secondary btn-sm" onclick="openEditMemberModal(${m.member_id})">Edit</button><button class="btn-success" onclick="renewMember(${m.member_id})">Renew</button></td></tr>`).join('')}</tbody>
+        </table></div></div>
+      `;
+    }
+
+    function openAddMemberModal() {
+      openModal(`
+        <div class="modal-header"><h3>Register New Member</h3><button class="btn-secondary btn-sm" onclick="closeModal()">✕</button></div>
+        <form onsubmit="submitNewMember(event)">
+          <div class="form-group"><label>Full Name</label><input type="text" id="new-mem-name" required /></div>
+          <div class="form-group"><label>Contact Number</label><input type="text" id="new-mem-phone" required /></div>
+          <div class="form-group"><label>Password</label><input type="password" id="new-mem-pass" value="member123" required /></div>
+          <div class="form-group"><label>Membership Plan</label><select id="new-mem-plan">${state.plans.map(p => `<option value="${p.plan_id}">${p.plan_name} — ${cur()}${Number(p.price).toLocaleString()}</option>`).join('')}</select></div>
+          <div class="form-group"><label>Payment Method</label><select id="new-mem-method"><option value="Cash">Cash</option><option value="GCash">GCash</option><option value="Card">Card</option></select></div>
+          <button type="submit" class="btn-primary" style="width:100%;">Save & Issue QR</button>
+        </form>
+      `);
+    }
+
+    async function submitNewMember(e) {
+      e.preventDefault();
+      const memberName = document.getElementById('new-mem-name').value.trim();
+      const res = await api('register_member', {
+        name: memberName,
+        phone: document.getElementById('new-mem-phone').value.trim(),
+        password: document.getElementById('new-mem-pass').value.trim(),
+        plan_id: Number(document.getElementById('new-mem-plan').value),
+        method: document.getElementById('new-mem-method').value,
+        user_id: state.user?.user_id || 1
+      });
+      if (!res || !res.success) return showToast(res?.message || 'Registration failed');
+      await syncAll();
+      openModal(`
+        <div class="modal-header"><h3>Member Registered</h3><button class="btn-secondary btn-sm" onclick="closeModal()">✕</button></div>
+        <p style="font-size:13px; color:var(--text-secondary); margin-bottom:10px;">
+          Sign in with <strong>${escapeHtml(memberName)}</strong> or <strong>${res.member_code}</strong> • Password: <strong>${escapeHtml(res.password)}</strong>
+        </p>
+        ${buildQrPassHtml(res.member_code, res.qr_token, memberName)}
+        <button class="btn-primary" style="width:100%; margin-top:14px;" onclick="closeModal()">Done</button>
+      `);
+    }
+
+    function openEditMemberModal(memberId) {
+      const m = state.members.find(x => Number(x.member_id) === Number(memberId));
+      if (!m) return;
+      openModal(`
+        <div class="modal-header"><h3>Edit Member (${m.member_code})</h3><button class="btn-secondary btn-sm" onclick="closeModal()">✕</button></div>
+        <form onsubmit="submitEditMember(event, ${m.member_id})">
+          <div class="form-group"><label>Full Name</label><input type="text" id="edit-mem-name" value="${escapeHtml(m.full_name)}" required /></div>
+          <div class="form-group"><label>Contact Number</label><input type="text" id="edit-mem-phone" value="${escapeHtml(m.contact_number)}" required /></div>
+          <div class="form-group"><label>Membership Plan</label><select id="edit-mem-plan">${state.plans.map(p => `<option value="${p.plan_id}" ${Number(p.plan_id) === Number(m.plan_id) ? 'selected' : ''}>${p.plan_name}</option>`).join('')}</select></div>
+          <button type="submit" class="btn-primary" style="width:100%;">Save Changes</button>
+        </form>
+      `);
+    }
+
+    async function submitEditMember(e, memberId) {
+      e.preventDefault();
+      await api('edit_member', {
+        member_id: memberId,
+        name: document.getElementById('edit-mem-name').value.trim(),
+        phone: document.getElementById('edit-mem-phone').value.trim(),
+        plan_id: Number(document.getElementById('edit-mem-plan').value)
+      });
+      closeModal();
+      await syncAll();
+      showToast('Member updated');
+    }
+
+    async function renewMember(memberId) {
+      const m = state.members.find(x => Number(x.member_id) === Number(memberId));
+      const res = await api('renew_member', { member_id: memberId, method: 'Cash', user_id: state.user?.user_id || 1 });
+      if (!res || !res.success) return showToast(res?.message || 'Renewal failed');
+      await syncAll();
+      showToast(`Renewed ${m ? m.full_name : 'member'} (${res.or_number})`);
+    }
+
+    function renderPayments() {
+      return `
+        ${getModuleHeader('payments')}
+        <div class="card"><div class="table-wrap"><table>
+          <thead><tr><th>OR #</th><th>Member</th><th>Plan</th><th>Method</th><th>Date</th><th>Amount</th><th>Receipt</th></tr></thead>
+          <tbody>${state.payments.map(p => `<tr><td><strong>${p.or_number}</strong></td><td>${escapeHtml(p.member_name)} (${p.member_code})</td><td>${p.plan_desc}</td><td><span class="badge badge-blue">${p.payment_method}</span></td><td>${p.payment_date}</td><td><strong>${cur()}${Number(p.amount).toLocaleString()}</strong></td><td><button class="btn-secondary btn-sm" onclick="openPaymentReceipt(${p.payment_id})">Receipt</button></td></tr>`).join('')}</tbody>
+        </table></div></div>
+      `;
+    }
+
+    function openPaymentReceipt(paymentId) {
+      const p = state.payments.find(x => Number(x.payment_id) === Number(paymentId));
+      if (!p) return;
+      openModal(`
+        <div class="modal-header no-print"><h3>Official Receipt</h3><button class="btn-secondary btn-sm" onclick="closeModal()">✕</button></div>
+        <div class="receipt-box">
+          <div style="text-align:center; font-weight:bold;">${escapeHtml(state.branding.receipt_header || 'GYMRAT FITNESS CENTER')}</div>
+          <div class="receipt-divider"></div>
+          <div>OR #: <strong>${p.or_number}</strong></div>
+          <div>Date: ${p.payment_date}</div>
+          <div>Member: ${escapeHtml(p.member_name)} (${p.member_code})</div>
+          <div>Plan: ${p.plan_desc}</div>
+          <div>Method: ${p.payment_method}</div>
+          <div class="receipt-divider"></div>
+          <div style="font-weight:bold;">TOTAL: ${cur()}${Number(p.amount).toLocaleString(undefined, { minimumFractionDigits: 2 })}</div>
+          <div class="receipt-divider"></div>
+          <div style="text-align:center; font-size:11px;">${escapeHtml(state.branding.receipt_footer || 'Thank you for training with GYMRAT!')}</div>
+        </div>
+        <div style="display:flex; gap:8px; margin-top:12px;" class="no-print">
+          <button class="btn-primary btn-sm" style="flex:1;" onclick="window.print()">Print Receipt</button>
+          <button class="btn-secondary btn-sm" style="flex:1;" onclick="closeModal()">Close</button>
+        </div>
+      `);
+    }
+
+    function renderAttendance() {
+      return `
+        ${getModuleHeader('attendance')}
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">Quick Check-In</h2></div>
+            <form onsubmit="submitCheckIn(event)">
+              <div class="form-group">
+                <label>Select Member</label>
+                <select id="checkin-member-select">
+                  ${state.members.map(m => `<option value="${m.member_id}">${m.member_code} — ${escapeHtml(m.full_name)} (${m.status})</option>`).join('')}
+                </select>
+              </div>
+              <button type="submit" class="btn-primary" style="width:100%;">Log Check-In</button>
+            </form>
+          </div>
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">Attendance Logs</h2></div>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Member</th><th>In</th><th>Out</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody>${state.attendance.map(a => `<tr><td><strong>${a.member_code}</strong> ${escapeHtml(a.member_name)}</td><td>${a.time_in}</td><td>${a.time_out}</td><td><span class="badge ${a.status === 'Inside Gym' ? 'badge-green' : 'badge-blue'}">${a.status}</span></td><td>${a.status === 'Inside Gym' ? `<button class="btn-secondary btn-sm" onclick="submitCheckOut(${a.attendance_id})">Out</button>` : '—'}</td></tr>`).join('')}</tbody>
+            </table></div>
+          </div>
+        </div>
+      `;
+    }
+
+    async function submitCheckIn(e) {
+      e.preventDefault();
+      const memberId = Number(document.getElementById('checkin-member-select').value);
+      const res = await api('check_in', { member_id: memberId });
+      if (!res || !res.success) return showToast(res?.message || 'Check-in failed');
+      await syncAll();
+      showToast(`Checked in at ${res.time_in}`);
+    }
+
+    async function submitCheckOut(attendanceId) {
+      await api('check_out', { attendance_id: attendanceId });
+      await syncAll();
+      showToast('Member checked out');
+    }
+
+    function renderShop() {
+      const cartTotal = state.cart.reduce((s, item) => s + item.price * item.qty, 0);
+      return `
+        ${getModuleHeader('shop', `<button class="btn-secondary btn-sm" onclick="openAddProductModal()">+ Add Product</button>`)}
+        <div class="shop-layout">
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">Products & Inventory</h2></div>
+            <div class="product-grid">
+              ${state.products.map(p => `
+                <div class="product-card">
+                  <div>
+                    <span class="badge badge-blue">${p.category}</span>
+                    <div class="product-name" style="margin-top:6px;">${escapeHtml(p.product_name)}</div>
+                    <div class="product-price">${cur()}${Number(p.price).toFixed(2)}</div>
+                  </div>
+                  <div>
+                    <div class="product-stock" style="margin-bottom:8px;">Stock: ${p.stock_qty}</div>
+                    <div style="display:flex; gap:6px;">
+                      <button class="btn-primary btn-sm" style="flex:1;" onclick="addToCart(${p.product_id})" ${Number(p.stock_qty) <= 0 ? 'disabled' : ''}>Add</button>
+                      <button class="btn-secondary btn-sm" onclick="restockProduct(${p.product_id})">+5</button>
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">POS Cart</h2></div>
+            ${state.cart.length === 0
+              ? `<p style="font-size:13px; color:var(--text-secondary);">No items in cart yet.</p>`
+              : state.cart.map((item, idx) => `
+                  <div class="cart-item">
+                    <div><strong>${item.qty}x</strong> ${escapeHtml(item.name)}</div>
+                    <div style="display:flex; align-items:center; gap:8px;">
+                      <span>${cur()}${(item.price * item.qty).toFixed(2)}</span>
+                      <button class="btn-danger" onclick="removeCartItem(${idx})">✕</button>
+                    </div>
+                  </div>
+                `).join('')
+            }
+            <div style="margin-top:14px; font-weight:800; font-size:16px;">Total: ${cur()}${cartTotal.toFixed(2)}</div>
+            <div class="form-group" style="margin-top:10px;">
+              <label>Payment Method</label>
+              <select id="pos-method"><option value="Cash">Cash</option><option value="GCash">GCash</option><option value="Card">Card</option></select>
+            </div>
+            <button class="btn-primary" style="width:100%;" onclick="checkoutPosCart()" ${state.cart.length === 0 ? 'disabled' : ''}>Complete Sale</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function addToCart(productId) {
+      const p = state.products.find(x => Number(x.product_id) === Number(productId));
+      if (!p || Number(p.stock_qty) <= 0) return;
+      const existing = state.cart.find(c => Number(c.product_id) === Number(productId));
+      if (existing) {
+        if (existing.qty >= Number(p.stock_qty)) return showToast('Reached available stock limit');
+        existing.qty += 1;
+      } else {
+        state.cart.push({ product_id: p.product_id, name: p.product_name, price: Number(p.price), qty: 1 });
+      }
+      renderContent();
+    }
+
+    function removeCartItem(idx) {
+      state.cart.splice(idx, 1);
+      renderContent();
+    }
+
+    async function restockProduct(productId) {
+      await api('restock', { product_id: productId });
+      await syncAll();
+      showToast('Restocked +5 units');
+    }
+
+    function openAddProductModal() {
+      openModal(`
+        <div class="modal-header"><h3>Add Gym Shop Product</h3><button class="btn-secondary btn-sm" onclick="closeModal()">✕</button></div>
+        <form onsubmit="submitNewProduct(event)">
+          <div class="form-group"><label>Product Name</label><input type="text" id="new-prod-name" required /></div>
+          <div class="form-group"><label>Category</label><select id="new-prod-cat"><option value="Supplements">Supplements</option><option value="Drinks">Drinks</option><option value="Gear">Gear</option></select></div>
+          <div class="grid-2">
+            <div class="form-group"><label>Price</label><input type="number" step="0.01" id="new-prod-price" required /></div>
+            <div class="form-group"><label>Initial Stock</label><input type="number" id="new-prod-stock" value="10" required /></div>
+          </div>
+          <button type="submit" class="btn-primary" style="width:100%;">Save Product</button>
+        </form>
+      `);
+    }
+
+    async function submitNewProduct(e) {
+      e.preventDefault();
+      await api('add_product', {
+        name: document.getElementById('new-prod-name').value.trim(),
+        category: document.getElementById('new-prod-cat').value,
+        price: Number(document.getElementById('new-prod-price').value),
+        stock: Number(document.getElementById('new-prod-stock').value)
+      });
+      closeModal();
+      await syncAll();
+      showToast('Product added');
+    }
+
+    async function checkoutPosCart() {
+      const res = await api('checkout_cart', {
+        cart: state.cart,
+        method: document.getElementById('pos-method').value,
+        user_id: state.user?.user_id || 1
+      });
+      if (!res || !res.success) return showToast(res?.message || 'Checkout failed');
+      state.cart = [];
+      await syncAll();
+      showToast(`Sale recorded (${res.invoice_no})`);
+    }
+
+    function renderReports() {
+      return `
+        ${getModuleHeader('reports', `<button class="btn-secondary btn-sm" onclick="window.print()">Print Report</button>`)}
+        <div class="tabs">
+          <button class="tab-btn ${state.reportTab === 'membership' ? 'active' : ''}" onclick="state.reportTab='membership'; renderContent();">Memberships</button>
+          <button class="tab-btn ${state.reportTab === 'payments' ? 'active' : ''}" onclick="state.reportTab='payments'; renderContent();">Payments</button>
+          <button class="tab-btn ${state.reportTab === 'sales' ? 'active' : ''}" onclick="state.reportTab='sales'; renderContent();">Shop Sales</button>
+        </div>
+        <div class="card">
+          ${state.reportTab === 'membership' ? `<div class="table-wrap"><table><thead><tr><th>Code</th><th>Member</th><th>Plan</th><th>Expiry</th><th>Status</th></tr></thead><tbody>${state.members.map(m => `<tr><td>${m.member_code}</td><td>${escapeHtml(m.full_name)}</td><td>${m.plan_name}</td><td>${m.expiry_date}</td><td>${m.status}</td></tr>`).join('')}</tbody></table></div>` : ''}
+          ${state.reportTab === 'payments' ? `<div class="table-wrap"><table><thead><tr><th>OR #</th><th>Member</th><th>Date</th><th>Amount</th></tr></thead><tbody>${state.payments.map(p => `<tr><td>${p.or_number}</td><td>${escapeHtml(p.member_name)}</td><td>${p.payment_date}</td><td>${cur()}${Number(p.amount).toLocaleString()}</td></tr>`).join('')}</tbody></table></div>` : ''}
+          ${state.reportTab === 'sales' ? `<div class="table-wrap"><table><thead><tr><th>Invoice</th><th>Items</th><th>Date</th><th>Total</th></tr></thead><tbody>${state.sales.map(s => `<tr><td>${s.invoice_no}</td><td>${escapeHtml(s.items_summary)}</td><td>${s.sale_date}</td><td>${cur()}${Number(s.total_amount).toLocaleString()}</td></tr>`).join('')}</tbody></table></div>` : ''}
+        </div>
+      `;
+    }
+
+    function renderSchemaStudio() {
+      const currentLogoSvg = state.assets.gymrat_logo?.svg_markup || '';
+      return `
+        ${getModuleHeader('schema-studio')}
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">Membership Plans Editor</h2></div>
+            ${state.plans.map(p => `
+              <div class="studio-row">
+                <div>
+                  <strong>${escapeHtml(p.plan_name)}</strong>
+                  <div style="font-size:11px; color:var(--text-secondary);">Plan ID #${p.plan_id}</div>
+                </div>
+                <div class="grid-2">
+                  <div>
+                    <label>Duration (Days)</label>
+                    <input type="number" class="studio-input" id="plan-days-${p.plan_id}" value="${p.duration_days}" />
+                  </div>
+                  <div>
+                    <label>Price (${cur()})</label>
+                    <input type="number" step="0.01" class="studio-input" id="plan-price-${p.plan_id}" value="${p.price}" />
+                  </div>
+                </div>
+                <button class="btn-primary btn-sm" onclick="saveStudioPlan(${p.plan_id})">Save</button>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">SVG Brand Logo Editor</h2></div>
+            <div style="background:#000000; border:1px solid var(--border); border-radius:10px; padding:12px; text-align:center; margin-bottom:12px;">
+              <svg class="gymrat-logo" data-logo-slot="true" viewBox="0 0 360 115" width="220" height="70"></svg>
+            </div>
+            <div class="form-group">
+              <label>SVG Markup (ui_vector_assets.gymrat_logo)</label>
+              <textarea id="studio-logo-svg" rows="4" style="font-family:monospace; font-size:12px;">${escapeHtml(currentLogoSvg)}</textarea>
+            </div>
+            <button class="btn-primary" style="width:100%;" onclick="saveStudioLogo()">Update Logo in Database</button>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">UI Theme & Branding Tokens</h2></div>
+            ${state.tokens.map((t, idx) => `
+              <div class="studio-row">
+                <div>
+                  <strong style="font-family:monospace; font-size:12px;">${escapeHtml(t.token_key)}</strong>
+                  <div style="font-size:11px; color:var(--text-secondary);">${escapeHtml(t.description || '')}</div>
+                </div>
+                <input type="text" class="studio-input" id="token-val-${idx}" value="${escapeHtml(t.token_value)}" />
+                <button class="btn-secondary btn-sm" onclick="saveStudioToken('${escapeHtml(t.token_key)}', ${idx})">Apply</button>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">Foreign Key Relationships (${state.relationships.length})</h2></div>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Table</th><th>Column</th><th>References</th></tr></thead>
+              <tbody>${state.relationships.map(r => `<tr><td>${r.TABLE_NAME}</td><td>${r.COLUMN_NAME}</td><td>${r.REFERENCED_TABLE_NAME}.${r.REFERENCED_COLUMN_NAME}</td></tr>`).join('')}</tbody>
+            </table></div>
+          </div>
+        </div>
+      `;
+    }
+
+    async function saveStudioPlan(planId) {
+      const days = Number(document.getElementById(`plan-days-${planId}`).value);
+      const price = Number(document.getElementById(`plan-price-${planId}`).value);
+      if (days <= 0 || price < 0) return showToast('Enter valid duration and price');
+      await api('update_plan', { plan_id: planId, duration_days: days, price });
+      await syncAll();
+      showToast('Membership plan updated');
+    }
+
+    async function saveStudioLogo() {
+      const markup = document.getElementById('studio-logo-svg').value.trim();
+      if (!markup) return showToast('SVG markup cannot be empty');
+      await api('update_logo', { svg_markup: markup });
+      await syncAll();
+      showToast('Brand logo updated');
+    }
+
+    async function saveStudioToken(key, idx) {
+      const val = document.getElementById(`token-val-${idx}`).value.trim();
+      await api('update_token', { key, value: val });
+      await syncAll();
+      showToast(`Updated ${key}`);
+    }
+
+    function getActiveMemberProfile() {
+      return state.members.find(x => Number(x.member_id) === Number(state.user.member_id)) || state.members[0];
+    }
+
+    function renderMemberHome() {
+      const m = getActiveMemberProfile();
+      if (!m) return '<p>No member profile found.</p>';
+      const goal = state.goals.find(g => Number(g.member_id) === Number(m.member_id)) || { goal_type: 'Body Recomposition', target_weight_kg: 65.0, height_cm: 170.0, weekly_workout_days: 4, goal_notes: '' };
+      return `
+        ${getModuleHeader('member-home', `<button class="btn-primary btn-sm" onclick="switchTab('member-progress')">BMI & Today's Log</button>`)}
+        <div class="two-col">
+          <div class="member-pass">
+            <div style="font-size:20px; font-weight:800; margin-bottom:4px;">${escapeHtml(m.full_name)}</div>
+            <div style="color:var(--text-secondary); font-size:13px; margin-bottom:14px;">${m.member_code} • Exp: <strong>${m.expiry_date}</strong></div>
+            ${buildQrPassHtml(m.member_code, m.qr_token, m.full_name)}
+          </div>
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">Fitness Goal</h2></div>
+            <form onsubmit="submitFitnessGoal(event, ${m.member_id})">
+              <div class="form-group"><label>Goal Type</label><select id="goal-type-input">${['Body Recomposition', 'Fat Loss / Cut', 'Muscle Gain / Bulk', 'Strength & Endurance'].map(opt => `<option value="${opt}" ${goal.goal_type === opt ? 'selected' : ''}>${opt}</option>`).join('')}</select></div>
+              <div class="grid-2">
+                <div class="form-group"><label>Target Weight (kg)</label><input type="number" step="0.1" id="goal-target-weight" value="${goal.target_weight_kg}" required /></div>
+                <div class="form-group"><label>Height (cm)</label><input type="number" step="0.1" id="goal-height-cm" value="${goal.height_cm}" required /></div>
+              </div>
+              <div class="form-group"><label>Days / Week</label><input type="number" min="1" max="7" id="goal-days" value="${goal.weekly_workout_days}" required /></div>
+              <div class="form-group"><label>Goal Notes</label><input type="text" id="goal-notes" value="${escapeHtml(goal.goal_notes || '')}" /></div>
+              <button type="submit" class="btn-primary" style="width:100%;">Save Fitness Goal</button>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    async function submitFitnessGoal(e, memberId) {
+      e.preventDefault();
+      await api('save_goal', { member_id: memberId, goal_type: document.getElementById('goal-type-input').value, target_weight_kg: Number(document.getElementById('goal-target-weight').value), height_cm: Number(document.getElementById('goal-height-cm').value), weekly_workout_days: Number(document.getElementById('goal-days').value), goal_notes: document.getElementById('goal-notes').value.trim() });
+      await syncAll(); showToast('Fitness goal saved');
+    }
+
+    function renderMemberProgressAndBmi() {
+      const m = getActiveMemberProfile();
+      const goal = state.goals.find(g => Number(g.member_id) === Number(m.member_id)) || { goal_type: 'Body Recomposition', target_weight_kg: 65.0, height_cm: 170.0 };
+      const sessionDay = state.loginDate || state.serverDate;
+      const myLogs = state.progress.filter(p => Number(p.member_id) === Number(m.member_id));
+      const todayEntry = myLogs.find(p => p.session_date === sessionDay);
+      const defaultWeight = todayEntry ? todayEntry.weight_kg : (myLogs[0] ? myLogs[0].weight_kg : goal.target_weight_kg);
+      const defaultHeight = todayEntry ? todayEntry.height_cm : goal.height_cm;
+      const defaultFocus = todayEntry ? todayEntry.workout_focus : goal.goal_type;
+      const defaultNotes = todayEntry ? (todayEntry.daily_notes || '') : '';
+
+      return `
+        ${getModuleHeader('member-progress', `<span class="badge badge-orange">Login Date: ${sessionDay}</span>`)}
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">BMI Detector & Reader</h2></div>
+            <div class="bmi-readout">
+              <div style="display:flex; justify-content:space-between; align-items:baseline;"><div><div style="font-size:11px; color:var(--text-secondary);">BMI READER</div><div class="bmi-score" id="bmi-live-value">—</div></div><span class="badge badge-green" id="bmi-live-category">Enter Weight & Height</span></div>
+              <div id="bmi-live-advice" style="font-size:12px; color:var(--text-secondary); margin-top:8px;"></div>
+              <div class="bmi-scale">
+                <div class="bmi-zone" id="zone-under">Under<br/>&lt;18.5</div>
+                <div class="bmi-zone" id="zone-normal">Normal<br/>18.5–24.9</div>
+                <div class="bmi-zone" id="zone-over">Over<br/>25–29.9</div>
+                <div class="bmi-zone" id="zone-obese">Obese<br/>30+</div>
+              </div>
+            </div>
+            <form onsubmit="submitTodayProgress(event, ${m.member_id})">
+              <div class="form-group"><label>Active Login Date Only</label><input type="text" value="${sessionDay}" readonly style="opacity:0.8;" /></div>
+              <div class="grid-2">
+                <div class="form-group"><label>Weight (kg)</label><input type="number" step="0.1" id="bmi-weight-input" value="${defaultWeight}" oninput="updateLiveBmiDetector()" required /></div>
+                <div class="form-group"><label>Height (cm)</label><input type="number" step="0.1" id="bmi-height-input" value="${defaultHeight}" oninput="updateLiveBmiDetector()" required /></div>
+              </div>
+              <div class="form-group"><label>Today's Goal Focus</label><input type="text" id="prog-focus-input" value="${escapeHtml(defaultFocus)}" required /></div>
+              <div class="form-group"><label>Today's Notes</label><input type="text" id="prog-notes-input" value="${escapeHtml(defaultNotes)}" /></div>
+              <button type="submit" class="btn-primary" style="width:100%;">Save Today's Progress (${sessionDay})</button>
+            </form>
+          </div>
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">Progress History</h2></div>
+            <div class="table-wrap"><table><thead><tr><th>Date</th><th>kg</th><th>BMI</th><th>Status</th></tr></thead><tbody>${myLogs.map(row => `<tr><td><strong>${row.session_date}</strong></td><td>${Number(row.weight_kg).toFixed(1)}</td><td><strong>${Number(row.bmi_value).toFixed(1)}</strong></td><td><span class="badge ${row.bmi_category === 'Normal Weight' ? 'badge-green' : 'badge-blue'}">${row.bmi_category}</span></td></tr>`).join('')}</tbody></table></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateLiveBmiDetector() {
+      const w = parseFloat(document.getElementById('bmi-weight-input')?.value);
+      const hCm = parseFloat(document.getElementById('bmi-height-input')?.value);
+      const valEl = document.getElementById('bmi-live-value');
+      const catEl = document.getElementById('bmi-live-category');
+      const advEl = document.getElementById('bmi-live-advice');
+      if (!valEl) return;
+      ['zone-under', 'zone-normal', 'zone-over', 'zone-obese'].forEach(id => document.getElementById(id)?.classList.remove('active-zone'));
+      if (!w || !hCm || w <= 0 || hCm <= 0) { valEl.textContent = '—'; catEl.textContent = 'Enter Weight & Height'; advEl.textContent = ''; return; }
+      const hM = hCm / 100;
+      const bmi = (w / (hM * hM)).toFixed(1);
+      const minH = (18.5 * hM * hM).toFixed(1);
+      const maxH = (24.9 * hM * hM).toFixed(1);
+      let category = '', zoneId = '';
+      if (bmi < 18.5) { category = 'Underweight'; zoneId = 'zone-under'; }
+      else if (bmi < 25.0) { category = 'Normal Weight'; zoneId = 'zone-normal'; }
+      else if (bmi < 30.0) { category = 'Overweight'; zoneId = 'zone-over'; }
+      else { category = 'Obese'; zoneId = 'zone-obese'; }
+      valEl.textContent = bmi; catEl.textContent = category;
+      document.getElementById(zoneId)?.classList.add('active-zone');
+      advEl.textContent = `Healthy weight for ${hCm} cm: ${minH} – ${maxH} kg`;
+    }
+
+    async function submitTodayProgress(e, memberId) {
+      e.preventDefault();
+      const sessionDay = state.loginDate || state.serverDate;
+      const res = await api('log_daily_progress', { member_id: memberId, session_date: sessionDay, weight_kg: Number(document.getElementById('bmi-weight-input').value), height_cm: Number(document.getElementById('bmi-height-input').value), workout_focus: document.getElementById('prog-focus-input').value.trim(), daily_notes: document.getElementById('prog-notes-input').value.trim() });
+      if (!res || !res.success) return showToast(res?.message || 'Unable to log progress');
+      await syncAll(); showToast(`Saved ${sessionDay} • BMI ${res.bmi} (${res.category})`);
+    }
+
+    function renderMemberHistory() {
+      const myPayments = state.user.member_id ? state.payments.filter(p => Number(p.member_id) === Number(state.user.member_id)) : state.payments;
+      const myAttendance = state.user.member_id ? state.attendance.filter(a => Number(a.member_id) === Number(state.user.member_id)) : state.attendance;
+      return `
+        ${getModuleHeader('member-history')}
+        <div class="two-col">
+          <div class="card"><div class="card-header"><h2 class="card-title">Payment Receipts</h2></div><div class="table-wrap"><table><thead><tr><th>OR #</th><th>Plan</th><th>Date</th><th>Amount</th></tr></thead><tbody>${myPayments.map(p => `<tr><td>${p.or_number}</td><td>${p.plan_desc}</td><td>${p.payment_date}</td><td>${cur()}${Number(p.amount).toLocaleString()}</td></tr>`).join('')}</tbody></table></div></div>
+          <div class="card"><div class="card-header"><h2 class="card-title">Gym Visits</h2></div><div class="table-wrap"><table><thead><tr><th>Date</th><th>In</th><th>Out</th><th>Status</th></tr></thead><tbody>${myAttendance.map(a => `<tr><td>${a.log_date}</td><td>${a.time_in}</td><td>${a.time_out}</td><td>${a.status}</td></tr>`).join('')}</tbody></table></div></div>
+        </div>
+      `;
+    }
+
+    function renderMemberShop() {
+      return `${getModuleHeader('member-shop')}<div class="product-grid">${state.products.map(p => `<div class="product-card"><div><span class="badge badge-blue">${p.category}</span><div class="product-name">${escapeHtml(p.product_name)}</div><div class="product-price">${cur()}${Number(p.price)}</div></div><div class="product-stock">Stock: ${p.stock_qty}</div></div>`).join('')}</div>`;
+    }
+
+    function openModal(html) { document.getElementById('modal-box').innerHTML = html; document.getElementById('modal-container').classList.remove('hidden'); }
+    function closeModal() { stopCameraQrScan(); document.getElementById('modal-container').classList.add('hidden'); }
+    function closeModalOnBackdrop(e) { if (e.target.id === 'modal-container') closeModal(); }
+
+    let toastTimer;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('hidden'), 3200);
+    }
+  </script>
+</body>
+</html>
